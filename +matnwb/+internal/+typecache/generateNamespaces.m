@@ -95,6 +95,7 @@ function generateNamespaces(namespaceInfoList, saveDir)
             end
         end
     end
+    matnwb.internal.typecache.writeFunctionSignatures(saveDir)
     rehash()
 end
 
