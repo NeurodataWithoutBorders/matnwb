@@ -8,4 +8,5 @@
    :caption: Functions
 
    types.untyped.RaggedArrayColumn
+   types.untyped.EnumColumn
 
