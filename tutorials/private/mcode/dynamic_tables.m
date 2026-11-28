@@ -127,8 +127,31 @@ cell_type_table.vectordata.set('cell_type_elements', cell_type_elements);
 cell_type_table.addColumn('cell_type', cell_type);
 %% Ragged array columns
 % A table column with a different number of elements for each row is called 
-% a "ragged array column." To define a table with a ragged array column, pass 
-% both the <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/VectorData.html 
+% a "ragged array column." NWB stores it as two columns: a <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/VectorData.html 
+% *VectorData*> that holds the elements of all rows, and a <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/VectorIndex.html 
+% *VectorIndex*> that marks where each row ends. The <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/VectorIndex.html 
+% *VectorIndex*> has the name of the column with the suffix '_index'.
+% 
+% The simplest way to create a ragged array column is a <https://matnwb.readthedocs.io/en/latest/pages/functions/types/untyped/types.untyped.RaggedArrayColumn.html 
+% *types.untyped.RaggedArrayColumn*>. Give it a cell array with one cell per row, 
+% and pass it to the <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/DynamicTable.html 
+% *DynamicTable*> under the name of the column. The table creates both objects:
+
+table_ragged_col = types.hdmf_common.DynamicTable( ...
+    'description', 'an example table', ...
+    'colnames', {'col1'}, ...
+    'col1', types.untyped.RaggedArrayColumn({{'1a'; '1b'; '1c'}, {'2a'}}, ...
+        'Description', 'column #1') ...
+);
+table_ragged_col.vectordata.get('col1_index').data
+%% 
+% The first row holds the three elements {'1a'; '1b'; '1c'} and the second row 
+% holds {'2a'}. |col1_index| holds [3; 4]: the first row ends at the 3rd element 
+% and the second row at the 4th. For the other forms of data that a |RaggedArrayColumn| 
+% accepts, such as numeric rows and data that is already flat, see the <https://matnwb.readthedocs.io/en/latest/pages/how_to/ragged_arrays.html 
+% ragged array how-to guide>.
+% Building the column objects yourself
+% You can also create the two objects yourself. To do so, pass both the <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/VectorData.html 
 % *VectorData*> and the corresponding <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/VectorIndex.html 
 % *VectorIndex*> as columns of the <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/DynamicTable.html 
 % *DynamicTable*> object. The <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/VectorData.html 
@@ -143,7 +166,8 @@ cell_type_table.addColumn('cell_type', cell_type);
 % of the <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/VectorData.html 
 % *VectorData*> into the first row and 4th element into the second row. The resulting 
 % table will have the cell {'1a'; '1b'; '1c'} in the first row and the cell {'2a'} 
-% in the second row.
+% in the second row. The table has the same rows as the one created with the |RaggedArrayColumn| 
+% above.
 
 col1 = types.hdmf_common.VectorData( ...
     'description', 'column #1', ...
@@ -172,6 +196,16 @@ table_ragged_col = types.hdmf_common.DynamicTable( ...
 % *VectorIndex*> column to maintain proper formatting.
 
 table_ragged_col.addRow('col1', {'3a'; '3b'; '3c'}, 'id', 2);
+% Adding a ragged array column to an existing table
+% To add a ragged array column to a table that already has rows, pass a |RaggedArrayColumn| 
+% to |addColumn|, with one cell per row of the table. |table_ragged_col| now has 
+% three rows:
+
+table_ragged_col.addColumn('col2', types.untyped.RaggedArrayColumn({[1, 2], 3, [4, 5, 6]}, ...
+    'Description', 'column #2'));
+%% 
+% The |addRaggedArrayColumn| method of the table creates the column and adds 
+% it in one call, with the same arguments.
 %% Accessing row elements
 % You can access data from entire rows of a <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/DynamicTable.html 
 % *DynamicTable*> object by calling the |getRow| method for the corresponding 
@@ -225,6 +259,21 @@ dtr_table = types.hdmf_common.DynamicTable( ...
     'data_col',data_col, ...
     'id',types.hdmf_common.ElementIdentifiers('data', [0; 1; 2; 3]) ...
 );
+%% 
+% A row can also reference several rows of another table. Pass a |RaggedArrayColumn| 
+% with the |TargetTable| option: each cell lists the 0-based indices of the rows 
+% that one row references. The table stores the column as a <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/DynamicTableRegion.html 
+% *DynamicTableRegion*> with a <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/VectorIndex.html 
+% *VectorIndex*>:
+
+ragged_dtr_table = types.hdmf_common.DynamicTable( ...
+    'description', 'test table where each row references one or more rows of my_table', ...
+    'colnames', {'refs'}, ...
+    'refs', types.untyped.RaggedArrayColumn({0, [0, 2], [1, 2]}, ...
+        'TargetTable', my_table, ...
+        'Description', 'references to one or more rows of my_table') ...
+);
+ragged_dtr_table.toTable()
 %% Converting a <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/DynamicTable.html *DynamicTable*> *to a MATLAB table*
 % You can convert a <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/DynamicTable.html 
 % *DynamicTable*> object to a MATLAB table by making use of the object's |toTable| 
@@ -350,9 +399,20 @@ multi_dim_table = types.hdmf_common.DynamicTable( ...
     'id', types.hdmf_common.ElementIdentifiers('data', (0:9)') ...
 );
 % Multidimensional ragged array columns
+% With a |RaggedArrayColumn|, give each row as an array with the elements along 
+% its last dimension. Here the three rows hold two, one and two elements of size 
+% 2-by-3:
+
+multi_ragged_table = types.hdmf_common.DynamicTable( ...
+    'description', 'test table', ...
+    'colnames', {'multi_ragged'}, ...
+    'multi_ragged', types.untyped.RaggedArrayColumn({rand(2,3,2), rand(2,3), rand(2,3,2)}, ...
+        'Description', 'multidimensional ragged array column') ...
+);
+%% 
 % <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/DynamicTable.html 
-% *DynamicTable*> objects with multidimensional ragged array columns can be constructed 
-% by passing in the corresponding <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/VectorIndex.html 
+% *DynamicTable*> objects with multidimensional ragged array columns can also 
+% be constructed by passing in the corresponding <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/VectorIndex.html 
 % *VectorIndex*> column
 
 % Define column with data
