@@ -17,3 +17,4 @@ These are the main functions of the MatNWB API
    nwbInstallExtension
    io/index
    matnwb/index
+   types/index
