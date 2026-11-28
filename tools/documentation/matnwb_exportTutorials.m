@@ -116,6 +116,7 @@ function matnwb_exportTutorials(options)
             % versions, and this can lead to errors in livescript runs due
             % to schema version conflicts.
             evalin('base','clearvars')
+            assertLiveScriptRanWithoutError(sourcePath)
         end
         
         for j = 1:numel(exportFormat)
@@ -126,6 +127,33 @@ function matnwb_exportTutorials(options)
                 postProcessLivescriptHtml(targetFilePath)
             end
         end
+    end
+end
+
+function assertLiveScriptRanWithoutError(liveScriptPath)
+% assertLiveScriptRanWithoutError - Raise an error if the last run of a live script failed.
+%
+% A live script that fails does not raise an error where it is run. It saves
+% the error as one of its outputs. A live script file is a zip archive, and
+% its part matlab/output.xml holds the outputs and the status of the last
+% run: "error" if the run stopped with an error, "ready" otherwise.
+
+    unzipFolder = tempname();
+    cleanupUnzipFolder = onCleanup(@() rmdir(unzipFolder, 's'));
+    unzip(liveScriptPath, unzipFolder);
+    runOutputs = fileread(fullfile(unzipFolder, 'matlab', 'output.xml'));
+
+    if contains(runOutputs, '<outputStatus>error</outputStatus>')
+        errorText = extractBetween(runOutputs, ...
+            '<type>error</type><outputData><text>', '</text>');
+        % The text is XML, in which these five characters are written as
+        % entities.
+        errorText = replace(errorText, ...
+            {'&lt;', '&gt;', '&quot;', '&apos;', '&amp;'}, {'<', '>', '"', '''', '&'});
+        error('NWB:ExportTutorials:LiveScriptError', ...
+            ['The live script "%s" stopped with an error when it was run:\n%s\n', ...
+            'The file is saved with the outputs of that run, and it was not exported.'], ...
+            liveScriptPath, strjoin(errorText, newline))
     end
 end
 
