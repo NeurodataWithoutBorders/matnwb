@@ -306,8 +306,8 @@ nwbfile.general_intracellular_ephys_intracellular_recordings = ic_rec_table;
 % |*DynamicTables*|> enabling users to add columns for custom metadata. Storing 
 % data in hierarchical tables has the advantage that it allows us to avoid duplication 
 % of metadata. E.g., for a single experiment we only need to describe the metadata 
-% that is constant across an experimental condition as a single row in the <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/core/SimultaneousRecordingsTable.html 
-% |*SimultaneousRecordingsTable*|> without having to replicate the same information 
+% that is constant across an experimental condition as a single row in the <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/core/ExperimentalConditionsTable.html 
+% |*ExperimentalConditionsTable*|> without having to replicate the same information 
 % across all repetitions and sequential-, simultaneous-, and individual intracellular 
 % recordings. For analysis, this means that we can easily focus on individual 
 % aspects of an experiment while still being able to easily access information 
