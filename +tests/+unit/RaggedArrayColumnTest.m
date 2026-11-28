@@ -59,6 +59,17 @@ classdef RaggedArrayColumnTest < tests.abstract.NwbTestCase
                 'NWB:DynamicTable:ExpandableTableColumn:DuplicateArgument')
         end
 
+        function testConstructorRejectsIndexGivenTwiceInOtherCase(testCase)
+            % The Units inputParser matches 'Spike_Times_Index' to the
+            % spike_times_index property.
+            spikeTimes = types.untyped.RaggedArrayColumn(testCase.SpikeTimes);
+            index = types.hdmf_common.VectorIndex('description', 'index', 'data', uint64([3; 5]));
+
+            testCase.verifyError(@() types.core.Units('colnames', {'spike_times'}, ...
+                'description', 'units', 'spike_times', spikeTimes, 'Spike_Times_Index', index), ...
+                'NWB:DynamicTable:ExpandableTableColumn:DuplicateArgument')
+        end
+
         function testAddColumnRejectsIndexGivenTwice(testCase)
             spikeTimes = types.untyped.RaggedArrayColumn(testCase.SpikeTimes);
             index = types.hdmf_common.VectorIndex('description', 'index', 'data', uint64([3; 5]));

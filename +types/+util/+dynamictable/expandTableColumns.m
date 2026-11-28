@@ -48,11 +48,13 @@ function nameValuePairs = expandTableColumns(nameValuePairs)
     nameValuePairs = [expandedPairs{:}];
 
     % An object that an ExpandableTableColumn creates and that also appears
-    % among the other arguments would set the same property twice.
-    argumentNames = string(nameValuePairs(1:2:end));
+    % among the other arguments would set the same property twice. Names are
+    % compared ignoring case because generated constructors match property
+    % names with a case-insensitive inputParser that keeps the last value.
+    argumentNames = lower(string(nameValuePairs(1:2:end)));
     createdNames = [string.empty(1, 0), createdNames{:}];
     creatorNames = [string.empty(1, 0), creatorNames{:}];
-    isGivenTwice = arrayfun(@(name) nnz(argumentNames == name) > 1, createdNames);
+    isGivenTwice = arrayfun(@(name) nnz(argumentNames == lower(name)) > 1, createdNames);
     if any(isGivenTwice)
         duplicates = compose("%s (created by %s)", ...
             createdNames(isGivenTwice)', creatorNames(isGivenTwice)');
