@@ -17,7 +17,8 @@
         "ophys": "Calcium Imaging",
         "dataPipe": "Advanced Writing Using DataPipes",
         "dynamically_loaded_filters": "Implementing Dynamically Loaded Filters",
-        "remote_read": "Reading NWB Files from Remote Locations"
+        "remote_read": "Reading NWB Files from Remote Locations",
+        "externalResources": "Linking to External Resources"
     },
     "youtube": {
         "ecephys": "https://www.youtube.com/watch?v=W8t4_quIl1k&ab_channel=NeurodataWithoutBorders",
