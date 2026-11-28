@@ -4,7 +4,7 @@ function columnClassName = getSchemaColumnType(dynamicTable, columnName)
 % Generated DynamicTable classes list, in the private constant
 % DeclaredSchemaColumnTypes, the class of each of their own columns that the
 % schema declares as a subtype of VectorData. This function searches the
-% class of the table and then its superclasses, and returns the first class
+% class of the table and then its parent types, and returns the first class
 % name listed for the column.
 %
 % The output is empty for a column that is a plain VectorData, for a column
@@ -17,23 +17,11 @@ function columnClassName = getSchemaColumnType(dynamicTable, columnName)
     end
 
     columnClassName = '';
-    classNames = [{class(dynamicTable)}; superclasses(dynamicTable)];
-    for iClass = 1:numel(classNames)
-        metaClass = meta.class.fromName(classNames{iClass});
-        propertyList = metaClass.PropertyList;
-        if isempty(propertyList)
-            continue
-        end
+    columnTypesPerClass = matnwb.neurodata.internal.listConstantPropertyAcrossHierarchy( ...
+        class(dynamicTable), "DeclaredSchemaColumnTypes");
 
-        % The property list of a class can include a private property of a
-        % superclass, so the defining class is compared as well.
-        isDeclaration = strcmp({propertyList.Name}, 'DeclaredSchemaColumnTypes') ...
-            & [propertyList.DefiningClass] == metaClass;
-        if ~any(isDeclaration)
-            continue
-        end
-
-        columnTypes = propertyList(isDeclaration).DefaultValue;
+    for iClass = 1:numel(columnTypesPerClass)
+        columnTypes = columnTypesPerClass{iClass};
         if isfield(columnTypes, columnName)
             columnClassName = columnTypes.(columnName);
             return

@@ -23,6 +23,15 @@ classdef GetSchemaColumnTypeTest < matlab.unittest.TestCase
             testCase.verifyEqual(columnClassName, 'parent.ColumnClass')
         end
 
+        function testReturnsClassListedBySuperclassOnly(testCase)
+            tableStub = tests.unit.types.doubles.TableStubWithoutOwnColumnTypes();
+
+            columnClassName = types.util.dynamictable.internal.getSchemaColumnType( ...
+                tableStub, 'parentColumn');
+
+            testCase.verifyEqual(columnClassName, 'parent.ColumnClass')
+        end
+
         function testReturnsClassListedBySubclass(testCase)
             tableStub = tests.unit.types.doubles.TableStubWithInheritedColumnTypes();
 
