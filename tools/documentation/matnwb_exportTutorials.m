@@ -91,6 +91,15 @@ function matnwb_exportTutorials(options)
     cleanupDeleteTempFiles = onCleanup(@(fp) rmdir(tempDir, 's'));
     disp(tempDir)
 
+    % A live script can call a function file that sits next to it in the
+    % tutorials folder. The current folder is the temporary directory, so
+    % the tutorials folder goes on the search path while the live scripts
+    % run.
+    if ~ismember(nwbTutorialDir, string(strsplit(path, pathsep)))
+        addpath(nwbTutorialDir)
+        cleanupSearchPath = onCleanup(@() rmpath(nwbTutorialDir));
+    end
+
     evalin('base','clearvars')
 
     for i = 1:numel(filePaths)
