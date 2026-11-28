@@ -314,6 +314,22 @@ nwbfile.general_intracellular_ephys_intracellular_recordings = ic_rec_table;
 % about information from related tables. All of these tables are optional, but 
 % to use one you must use all of the lower level tables, even if you only need 
 % a single row.
+% 
+% Each table above the <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/core/IntracellularRecordingsTable.html 
+% |*IntracellularRecordingsTable*|> links to the table one level below it through 
+% one required column: |recordings| in the <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/core/SimultaneousRecordingsTable.html 
+% |*SimultaneousRecordingsTable*|>, |simultaneous_recordings| in the <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/core/SequentialRecordingsTable.html 
+% |*SequentialRecordingsTable*|>, |sequential_recordings| in the <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/core/RepetitionsTable.html 
+% |*RepetitionsTable*|> and |repetitions| in the <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/core/ExperimentalConditionsTable.html 
+% |*ExperimentalConditionsTable*|>. For each row, the column lists the 0-based 
+% row indices of the rows it groups in the lower table. A row can group any number 
+% of rows, so each of these columns is a <https://matnwb.readthedocs.io/en/latest/pages/how_to/ragged_arrays.html#referencing-another-table 
+% ragged array column> that references the table below. This tutorial creates 
+% them with |types.untyped.RaggedArrayColumn|: pass a cell array with one index 
+% vector per row, the lower table as |TargetTable|, and a |Description|. The column 
+% is stored as a <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/DynamicTableRegion.html 
+% |*DynamicTableRegion*|> holding the indices of all rows and an index column, 
+% such as |recordings_index|, holding the position of each row's last index.
 % Add a simultaneous recording
 % The <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/core/SimultaneousRecordingsTable.html 
 % |*SimultaneousRecordingsTable*|> groups intracellular recordings from the <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/core/IntracellularRecordingsTable.html 
@@ -322,12 +338,7 @@ nwbfile.general_intracellular_ephys_intracellular_recordings = ic_rec_table;
 % across the simultaneous recordings. In practice a simultaneous recording is 
 % often also referred to as a sweep. This example adds a custom column, "simultaneous_recording_tag".
 
-% Create simultaneous recordings table with custom column 'simultaneous_recording_tag'.
-% The required recordings column is given as a RaggedArrayColumn: each row lists
-% 0-based row indices into the IntracellularRecordingsTable, and a row can list
-% any number of them. The table stores the indices of all rows in a
-% DynamicTableRegion named recordings and the position of each row's last index
-% in recordings_index.
+% Create simultaneous recordings table with custom column 'simultaneous_recording_tag'
 ic_sim_recs_table = types.core.SimultaneousRecordingsTable( ...
     'description', [ ...
         'A table for grouping different intracellular recordings from ', ...
