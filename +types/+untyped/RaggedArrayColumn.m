@@ -30,7 +30,7 @@ classdef RaggedArrayColumn < types.untyped.abstract.ExpandableTableColumn
 %  Example 1 - Create a Units table with spike times for two units::
 %
 %    spikeTimes = types.untyped.RaggedArrayColumn({[0.1 0.2 0.3], [0.5 0.6]}, ...
-%        Description="spike times of each unit, in seconds");
+%        'Description', "spike times of each unit, in seconds");
 %    units = types.core.Units('colnames', {'spike_times'}, ...
 %        'description', 'units', 'spike_times', spikeTimes);
 %
