@@ -303,8 +303,9 @@ spike_times
 % |*VectorIndex*|> object that holds the indices in the vector that indicate the 
 % row breaks. A |RaggedArrayColumn| creates both objects from a cell array with 
 % one cell per row. It is passed to the table under the name of the column. For 
-% more information about ragged arrays, we refer you to the *"Ragged Array Columns"* 
-% section of the <./dynamic_tables.mlx dynamic table> tutorial.
+% more information about ragged arrays, see the *"Ragged array columns in a table 
+% constructor"* section of the <https://matnwb.readthedocs.io/en/latest/pages/how_to/ragged_arrays.html#ragged-array-columns-in-a-table-constructor 
+% ragged array how-to guide>.
 % 
 % 
 
