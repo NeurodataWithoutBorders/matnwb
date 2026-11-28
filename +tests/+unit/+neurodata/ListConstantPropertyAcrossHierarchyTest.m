@@ -1,8 +1,8 @@
 classdef ListConstantPropertyAcrossHierarchyTest < matlab.unittest.TestCase
 % ListConstantPropertyAcrossHierarchyTest - Unit tests for
 % matnwb.neurodata.internal.listConstantPropertyAcrossHierarchy, which lists the
-% values of a private constant property in a class and in each of its
-% superclasses that declare it.
+% values of a constant property in a class and in each of its superclasses
+% that declare it.
 
     properties (Constant, Access = private)
         PropertyName = "DeclaredSchemaColumnTypes"
@@ -30,6 +30,13 @@ classdef ListConstantPropertyAcrossHierarchyTest < matlab.unittest.TestCase
 
             testCase.verifyEqual(values, ...
                 testCase.listConstantProperty("TableStubWithColumnTypes"))
+        end
+
+        function testListsInheritedProtectedPropertyOnce(testCase)
+            values = testCase.listConstantProperty("TableStubInheritingProtectedColumnTypes");
+
+            testCase.verifyEqual(values, ...
+                {struct('protectedColumn', 'parent.ColumnClass')})
         end
 
         function testReturnsEmptyCellWhenNoClassDeclaresProperty(testCase)

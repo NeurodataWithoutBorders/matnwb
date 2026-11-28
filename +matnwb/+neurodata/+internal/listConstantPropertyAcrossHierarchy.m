@@ -4,10 +4,12 @@ function values = listConstantPropertyAcrossHierarchy(className, propertyName)
 %
 % Syntax:
 %   values = listConstantPropertyAcrossHierarchy(className, propertyName)
-%   This function lists the value of a private constant property in a
-%   generated neurodata type and in each of its generated parent types that
-%   declare a property of the same name. The values are read from the class
-%   definitions, so no object is created.
+%   This function lists the value of a constant property in a generated
+%   neurodata type and in each of its generated parent types that declare a
+%   property of the same name. A public or protected property is listed
+%   once, for the class that declares it, and not again for each class that
+%   inherits it. The values are read from the class definitions, so no
+%   object is created.
 %
 % Input Arguments:
 %   className (1,1) string - The full class name of a generated neurodata type.
@@ -38,12 +40,15 @@ function values = listConstantPropertyAcrossHierarchy(className, propertyName)
 
         metaClass = meta.class.fromName(currentType);
 
-        % The property list of a class holds its own private properties and
-        % not those of its superclasses, so a match is a declaration of the
-        % class itself.
+        % The property list of a class also holds the public and protected
+        % properties it inherits. Only a property that the class defines
+        % itself is a declaration of that class.
         isProp = strcmp({metaClass.PropertyList.Name}, propertyName);
         if any(isProp)
-            values{end+1} = metaClass.PropertyList(isProp).DefaultValue; %#ok<AGROW>
+            metaProperty = metaClass.PropertyList(isProp);
+            if strcmp(metaProperty.DefiningClass.Name, currentType)
+                values{end+1} = metaProperty.DefaultValue; %#ok<AGROW>
+            end
         end
 
         if isempty(metaClass.SuperclassList)
