@@ -3,11 +3,11 @@ classdef (Abstract) ExpandableTableColumn
 %
 % An ExpandableTableColumn holds the data of one DynamicTable column whose
 % stored form is the column itself plus other objects, such as the
-% VectorIndex columns of a ragged array column. It is passed to a
-% DynamicTable constructor or to addColumn under the column's name. The
-% table expands it into the objects that toNameValuePairs returns and
-% stores those, not the ExpandableTableColumn, so a table read from a file
-% holds those objects.
+% VectorIndex columns of a ragged array column or the elements of an enum
+% column. It is passed to a DynamicTable constructor or to addColumn under
+% the column's name. The table expands it into the objects that
+% toNameValuePairs returns and stores those, not the ExpandableTableColumn,
+% so a table read from a file holds those objects.
 %
 % Subclasses implement toNameValuePairs in a methods (Hidden) block. The
 % table calls it when it stores the column; users do not, so it is left
@@ -15,6 +15,7 @@ classdef (Abstract) ExpandableTableColumn
 %
 % See also:
 %   types.untyped.RaggedArrayColumn,
+%   types.untyped.EnumColumn,
 %   types.util.dynamictable.expandTableColumns
 
     methods (Abstract, Hidden)
