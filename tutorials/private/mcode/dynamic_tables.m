@@ -234,10 +234,10 @@ table_ragged_col.getRow(1:2)
 
 my_table.vectordata.get('col2').data
 %% Referencing rows of other tables
-% You can create a column that references rows of other tables by adding a <file:///Users/cesar/Repositories/matnwb/doc/+types/+hdmf_common/DynamicTableRegion.html 
+% You can create a column that references rows of other tables by adding a <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/DynamicTableRegion.html 
 % *DynamicTableRegion*> object as a column of a <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/DynamicTable.html 
 % *DynamicTable*>. This is analogous to a foreign key in a relational database. 
-% The <file:///Users/cesar/Repositories/matnwb/doc/+types/+hdmf_common/DynamicTableRegion.html 
+% The <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/DynamicTableRegion.html 
 % *DynamicTableRegion*> class takes in an |ObjectView| object as argument. |ObjectView| 
 % objects create links from one object type referencing another.
 
