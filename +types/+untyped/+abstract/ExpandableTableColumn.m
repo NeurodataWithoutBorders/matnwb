@@ -9,13 +9,15 @@ classdef (Abstract) ExpandableTableColumn
 % stores those, not the ExpandableTableColumn, so a table read from a file
 % holds those objects.
 %
-% Subclasses implement toNameValuePairs.
+% Subclasses implement toNameValuePairs in a methods (Hidden) block. The
+% table calls it when it stores the column; users do not, so it is left
+% out of methods() and the API documentation.
 %
 % See also:
 %   types.untyped.RaggedArrayColumn,
 %   types.util.dynamictable.expandTableColumns
 
-    methods (Abstract)
+    methods (Abstract, Hidden)
         % toNameValuePairs - Return the stored objects of the column as name-value pairs.
         %
         % Syntax:
