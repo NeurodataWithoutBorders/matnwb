@@ -11,7 +11,7 @@
 % 
 % *Contact*: <mailto:lawrence@vidriotech.com lawrence@vidriotech.com> 
 % 
-% *Last updated*: July 6, 2026
+% *Last updated*: November 28, 2026
 %% Script Configuration
 % The following section describes the dataset identifiers and the file organization 
 % and filenames needed to read the original data.
