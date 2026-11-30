@@ -80,6 +80,9 @@ function matnwb_exportTutorials(options)
     % temporary folder which is cleaned up afterwards
     currentDir = pwd();
     cleanupWorkdir = onCleanup(@(fp) cd(currentDir));
+    % With the recycle state on, delete moves a file to the recycle folder.
+    % convertTrials deletes its previous output file of about 9 GB, so
+    % deleted files are removed permanently while the live scripts run.
     recycleState = recycle('off');
     recycleCleanupObj = onCleanup(@() recycle(recycleState));
 
