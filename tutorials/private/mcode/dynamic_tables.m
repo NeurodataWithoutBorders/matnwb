@@ -143,12 +143,14 @@ table_ragged_col = types.hdmf_common.DynamicTable( ...
     'col1', types.untyped.RaggedArrayColumn({{'1a'; '1b'; '1c'}, {'2a'}}, ...
         'Description', 'column #1') ...
 );
+table_ragged_col.toTable()
 table_ragged_col.vectordata.get('col1_index').data
 %% 
-% The first row holds the three elements {'1a'; '1b'; '1c'} and the second row 
-% holds {'2a'}. |col1_index| holds [3; 4]: the first row ends at the 3rd element 
-% and the second row at the 4th. For the other forms of data that a |RaggedArrayColumn| 
-% accepts, such as numeric rows and data that is already flat, see the <https://matnwb.readthedocs.io/en/latest/pages/how_to/ragged_arrays.html 
+% |toTable| shows the first row as a 3×1 cell, {'1a'; '1b'; '1c'}, and the second 
+% row as a 1×1 cell, {'2a'}. |col1_index| holds [3; 4]: the first row ends at 
+% the 3rd element and the second row at the 4th. For the other forms of data that 
+% a |RaggedArrayColumn| accepts, such as numeric rows and data that is already 
+% flat, see the <https://matnwb.readthedocs.io/en/latest/pages/how_to/ragged_arrays.html 
 % ragged array how-to guide>.
 % Building the column objects yourself
 % You can also create the two objects yourself. To do so, pass both the <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/hdmf_common/VectorData.html 
