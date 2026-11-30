@@ -11,8 +11,11 @@
 
   // Root of the docs build this page belongs to, e.g. "/en/v2.12.0/".
   // Tutorial HTMLs are always served from "<docs root>/_static/html/".
+  // A page opened from disk gets no docs root: an exported HTML in
+  // "docs/source" has no built pages next to it.
+  const isServed = /^https?:$/.test(window.location.protocol);
   const staticIndex = here.indexOf(STATIC_PREFIX);
-  const docsRoot = staticIndex >= 0 ? here.slice(0, staticIndex + 1) : null;
+  const docsRoot = isServed && staticIndex >= 0 ? here.slice(0, staticIndex + 1) : null;
 
   function rewriteLinks(root = document) {
     root.querySelectorAll("a[href]").forEach(a => {
