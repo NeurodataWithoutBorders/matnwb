@@ -86,8 +86,11 @@ function matnwb_exportTutorials(options)
     recycleState = recycle('off');
     recycleCleanupObj = onCleanup(@() recycle(recycleState));
 
-    tempDir = fullfile(tempdir, 'nwbTutorials');
-    if ~isfolder(tempDir); mkdir(tempDir); end
+    % Each call gets a folder of its own. A call removes its folder when it
+    % finishes, and a folder shared with a call in another MATLAB session
+    % would still be the current folder of that call.
+    tempDir = tempname();
+    mkdir(tempDir)
     disp('Changing into temporary directory:')
     cd(tempDir)
 
