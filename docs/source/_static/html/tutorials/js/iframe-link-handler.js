@@ -28,7 +28,7 @@
 
       if (!isEmbedded) return;
 
-      if (href.startsWith("https:") || href.endsWith(".html")) {
+      if (/^https?:/i.test(href) || href.endsWith(".html")) {
         a.setAttribute("target", "_top");
       }
 

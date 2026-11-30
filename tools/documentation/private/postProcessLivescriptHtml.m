@@ -3,7 +3,7 @@ function postProcessLivescriptHtml(htmlFile)
     % 
     % This function performs the following actions:
     %   - Fix online livescript crosslinks when using iframes
-    %   - Ensures all https links will open in top frame and not embedded iframe
+    %   - Ensures all http and https links will open in top frame and not embedded iframe
     %   - Point links to the MatNWB docs at the docs version the page is served from
     %   - Improve reactivity of embedded images
     %   - Add a copy button to all code blocks
@@ -42,8 +42,9 @@ function postProcessLivescriptHtml(htmlFile)
     %
     % For tutorial/livescript htmls which are embedded in an iframe, the
     % function also updates all <a> tags that have a href attribute starting
-    % with "https:" or ending with ".html" by setting the target attribute to
-    % "_top", so that links open in the top frame and not in the iframe.
+    % with "http:" or "https:", or ending with ".html", by setting the target
+    % attribute to "_top", so that links open in the top frame and not in the
+    % iframe.
     %
     % Additionally, in an iframe it will update relative tutorial links to
     % point to the main tutorial pages in the online documentation, instead of
