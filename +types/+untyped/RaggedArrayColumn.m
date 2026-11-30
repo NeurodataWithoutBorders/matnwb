@@ -52,7 +52,7 @@ classdef RaggedArrayColumn < types.untyped.abstract.ExpandableTableColumn
         Data
 
         % Description - Description stored on the VectorData column.
-        Description (1,1) string = "no description"
+        Description (1,1) string = matnwb.common.constant.DESCRIPTION_PLACEHOLDER
 
         % TargetTable - Table that a DynamicTableRegion column references, or empty.
         TargetTable = []
@@ -78,7 +78,7 @@ classdef RaggedArrayColumn < types.untyped.abstract.ExpandableTableColumn
         function obj = RaggedArrayColumn(data, options)
             arguments
                 data
-                options.Description (1,1) string = "no description"
+                options.Description (1,1) string = matnwb.common.constant.DESCRIPTION_PLACEHOLDER
                 options.TargetTable {mustBeEmptyOrDynamicTable} = []
                 options.Depth (1,1) {mustBeInteger, mustBePositive} = 1
                 options.ElementsPerRow {mustBeNumeric, mustBeInteger, mustBeNonnegative}
