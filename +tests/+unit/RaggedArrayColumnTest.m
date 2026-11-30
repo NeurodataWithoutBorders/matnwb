@@ -70,6 +70,28 @@ classdef RaggedArrayColumnTest < tests.abstract.NwbTestCase
                 'NWB:DynamicTable:ExpandableTableColumn:DuplicateArgument')
         end
 
+        function testConstructorRejectsColumnGivenTwice(testCase)
+            % The Units inputParser keeps the last value given for a name,
+            % so the plain column would be stored with the index that the
+            % RaggedArrayColumn created.
+            spikeTimes = types.untyped.RaggedArrayColumn(testCase.SpikeTimes);
+            plainColumn = types.hdmf_common.VectorData('description', 'spike times', ...
+                'data', [0.1; 0.2]);
+
+            testCase.verifyError(@() types.core.Units('colnames', {'spike_times'}, ...
+                'description', 'units', 'spike_times', spikeTimes, 'spike_times', plainColumn), ...
+                'NWB:DynamicTable:ExpandableTableColumn:DuplicateArgument')
+        end
+
+        function testAddColumnRejectsColumnGivenTwice(testCase)
+            spikeTimes = types.untyped.RaggedArrayColumn(testCase.SpikeTimes);
+            dynamicTable = types.hdmf_common.DynamicTable('description', 'units');
+
+            testCase.verifyError(@() dynamicTable.addColumn('spike_times', spikeTimes, ...
+                'spike_times', spikeTimes), 'NWB:DynamicTable:ExpandableTableColumn:DuplicateArgument')
+            testCase.verifyEmpty(dynamicTable.colnames)
+        end
+
         function testAddColumnRejectsIndexGivenTwice(testCase)
             spikeTimes = types.untyped.RaggedArrayColumn(testCase.SpikeTimes);
             index = types.hdmf_common.VectorIndex('description', 'index', 'data', uint64([3; 5]));

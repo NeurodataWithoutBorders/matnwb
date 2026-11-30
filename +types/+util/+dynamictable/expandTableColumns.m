@@ -39,7 +39,7 @@ function nameValuePairs = expandTableColumns(nameValuePairs)
         value = nameValuePairs{2*iPair};
         if isExpandable(iPair)
             expandedPairs{iPair} = value.toNameValuePairs(name);
-            createdNames{iPair} = string(expandedPairs{iPair}(3:2:end));
+            createdNames{iPair} = string(expandedPairs{iPair}(1:2:end));
             creatorNames{iPair} = repmat(string(name), size(createdNames{iPair}));
         else
             expandedPairs{iPair} = {name, value};
@@ -47,21 +47,26 @@ function nameValuePairs = expandTableColumns(nameValuePairs)
     end
     nameValuePairs = [expandedPairs{:}];
 
-    % An object that an ExpandableTableColumn creates and that also appears
-    % among the other arguments would set the same property twice. Names are
-    % compared ignoring case because generated constructors match property
-    % names with a case-insensitive inputParser that keeps the last value.
+    % The column of an ExpandableTableColumn, or an object that the column
+    % creates, that also appears among the other arguments would set the
+    % same property twice. Names are compared ignoring case because
+    % generated constructors match property names with a case-insensitive
+    % inputParser that keeps the last value.
     argumentNames = lower(string(nameValuePairs(1:2:end)));
     createdNames = [string.empty(1, 0), createdNames{:}];
     creatorNames = [string.empty(1, 0), creatorNames{:}];
     isGivenTwice = arrayfun(@(name) nnz(argumentNames == lower(name)) > 1, createdNames);
     if any(isGivenTwice)
-        duplicates = compose("%s (created by %s)", ...
-            createdNames(isGivenTwice)', creatorNames(isGivenTwice)');
+        duplicates = createdNames(isGivenTwice);
+        creators = creatorNames(isGivenTwice);
+        isStoredWithColumn = duplicates ~= creators;
+        duplicates(isStoredWithColumn) = duplicates(isStoredWithColumn) ...
+            + " (created by " + creators(isStoredWithColumn) + ")";
+        duplicates = unique(duplicates, 'stable');
         error('NWB:DynamicTable:ExpandableTableColumn:DuplicateArgument', ...
             ['A column given as an ExpandableTableColumn, such as a RaggedArrayColumn, ' ...
-            'creates the objects it is stored with, so they cannot also be given as ' ...
-            'arguments. Remove the argument(s): %s.'], ...
+            'creates the column and the objects it is stored with, so they cannot ' ...
+            'also be given as arguments. Remove the duplicate argument(s): %s.'], ...
             strjoin(duplicates, ', '))
     end
 end
