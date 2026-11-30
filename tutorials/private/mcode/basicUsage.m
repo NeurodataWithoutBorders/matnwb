@@ -21,7 +21,7 @@ nwb = nwbRead(nwbFilePath, 'ignorecache');
 % Dynamic tables inherit from the NWB type _types.hdmf_common.DynamicTable_ and 
 % allow for a table-like interface in NWB.  In the case below, we grab the special 
 % column _start_time_.  Dynamic Tables allow adding your own vectors using the 
-% _vectordata_ property, which are Constrained Sets.  All columns are represented 
+% _vectordata_ property, which holds them by column name.  All columns are represented 
 % by either a _types.hdmf_common.VectorData_ or a _types.hdmf_common.VectorIndex_ 
 % type.
 %% Data Stubs
@@ -56,8 +56,7 @@ nwb = nwbRead(nwbFilePath, 'ignorecache');
 % each unit's data is indexed directly by its unit id. Below, we utilize _getRow_ 
 % in order to build the same Map.
 % 
-% Once again, for users with MATLAB R2022b versions or newer, we can utilize 
-% MATLAB  <https://www.mathworks.com/help/matlab/ref/dictionary.html?s_tid=doc_ta 
+% For users with MATLAB R2022b versions or newer, we can utilize MATLAB  <https://www.mathworks.com/help/matlab/ref/dictionary.html?s_tid=doc_ta 
 % dictionary> objects instead of map containers to build the Map. 
 
 unit_ids = nwb.units.id.data.load(); % array of unit ids represented within this
