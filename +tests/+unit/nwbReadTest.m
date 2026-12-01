@@ -152,6 +152,27 @@ classdef nwbReadTest < tests.abstract.NwbTestCase
                 'types.core.TimeSeries')
         end
 
+        function readFileWithInvalidRootPropertyValue(testCase)
+            fileName = 'invalid_root_property_value.nwb';
+            nwbFile = tests.factory.NWBFile();
+            nwbFile.general_subject = types.core.Subject('subject_id', 's1');
+            nwbExport(nwbFile, fileName)
+
+            % /general/subject is a property of the root object, which
+            % must hold a Subject.
+            [fileId, fileCleanupObj] = io.internal.h5.openFile(fileName, 'w'); %#ok<ASGLU>
+            io.internal.h5.deleteAttribute(fileId, '/general/subject', 'neurodata_type')
+            io.writeAttribute(fileId, '/general/subject/neurodata_type', 'Device')
+            clear fileCleanupObj
+
+            nwb = testCase.verifyWarning(...
+                @() nwbRead(fileName, "ignorecache"), ...
+                'NWB:CheckDType:InvalidNeurodataType');
+
+            testCase.verifyClass(nwb, 'NwbFile')
+            testCase.verifyClass(nwb.general_subject, 'types.core.Device')
+        end
+
         function readWithStringFilenameArg(testCase)
             fileName = "testReadWithStringArg.nwb";
             nwbExport(tests.factory.NWBFile(), fileName)

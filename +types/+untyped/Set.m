@@ -47,7 +47,15 @@ classdef Set < dynamicprops & matlab.mixin.CustomDisplay
             obj.ValidationFunction = value;
 
             if ~isempty(obj.ValidationFunction)
-                obj.validateAll("mode", "warn")
+                % During export an invalid entry must stop the export
+                % instead of being removed from the Set with a warning.
+                isExporting = matnwb.common.validation.internal.context() ...
+                    == matnwb.common.validation.internal.ValidationContext.WRITE;
+                if isExporting
+                    obj.validateAll("mode", "fail")
+                else
+                    obj.validateAll("mode", "warn")
+                end
             end
         end
         
