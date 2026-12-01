@@ -7,6 +7,7 @@ function postProcessLivescriptHtml(htmlFile)
     %   - Point links to the MatNWB docs at the docs version the page is served from
     %   - Improve reactivity of embedded images
     %   - Add a copy button to all code blocks
+    %   - Remove or renumber the identifiers that differ from export to export
     %
     % Syntax:
     %   postProcessLivescriptHtml(htmlFile)
@@ -57,6 +58,12 @@ function postProcessLivescriptHtml(htmlFile)
     assert(isfile(fullfile(htmlStaticDir, 'js', 'copy-buttons.js')))
     htmlContent = appendJavascriptElement(htmlContent, 'js/copy-buttons.js');
 
+    % MATLAB writes identifiers into the HTML that differ from export to
+    % export. Without them, exporting an unchanged live script gives an
+    % identical file.
+    htmlContent = removeOutputUids(htmlContent);
+    htmlContent = renumberVariableEditorIds(htmlContent);
+
     % Write the modified content back to the HTML file
     try
         fid = fopen(htmlFile, 'wt');
@@ -73,4 +80,37 @@ end
 function htmlContent = appendJavascriptElement(htmlContent, jsFilename)
     jsElement = [newline, sprintf('<script src="%s"></script>', jsFilename)];
     htmlContent = insertBefore(htmlContent, '</body></html>', jsElement);
+end
+
+function htmlContent = removeOutputUids(htmlContent)
+% removeOutputUids - Remove the uid attribute of the elements that wrap displayed outputs
+%
+% Each output wrapper has a uid attribute with a random value, for example
+% uid="FEB9F4BA". Nothing else in the exported HTML refers to the value.
+
+    uidPattern = '(<div[^>]*class\s*=\s*"[^"]*eoOutputWrapper[^"]*")\s+uid="[^"]*"';
+    htmlContent = regexprep(htmlContent, uidPattern, '$1');
+end
+
+function htmlContent = renumberVariableEditorIds(htmlContent)
+% renumberVariableEditorIds - Number the ids of displayed tables in order of appearance
+%
+% A displayed table has elements with ids such as
+% "variableeditor_TableViewModel_27", and the number differs from export to
+% export. The numbers are replaced by 1, 2, 3 and so on in the order in
+% which they first appear. Ids with equal numbers get equal new numbers.
+
+    idPattern = '(variableeditor_(?:client_Document|views_SummaryBar|TableViewModel)_)(\d+)';
+    [idParts, textBetweenIds] = regexp(htmlContent, idPattern, 'tokens', 'split');
+    if isempty(idParts)
+        return
+    end
+
+    idParts = vertcat(idParts{:}); % One row per id: {prefix, number}
+    [~, ~, newNumbers] = unique(idParts(:, 2), 'stable');
+    newIds = compose("%s%d", string(idParts(:, 1)), newNumbers);
+
+    % Interleave the text between the ids with the renumbered ids.
+    textParts = [textBetweenIds; [cellstr(newIds)', {''}]];
+    htmlContent = [textParts{:}];
 end
