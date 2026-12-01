@@ -18,11 +18,16 @@ function generateNamespaces(namespaceInfoList, saveDir)
 %   matnwb and the copy embedded in a file by another writer), against
 %   different dependencies, or by different versions of the generator. At
 %   most three entries are kept per namespace version; writing a fourth
-%   removes the one that was used least recently. When the cached classes were made from the
-%   same specification, by the same generator and against the same
-%   dependencies, they are copied into saveDir instead of being generated
-%   again. Otherwise the classes are generated into saveDir and the cache
-%   entry is replaced.
+%   removes the one that was used least recently. When the cached classes
+%   were made from the same specification, by the same generator and
+%   against the same dependencies, they are copied into saveDir instead of
+%   being generated again. Otherwise the classes are generated into saveDir
+%   and the cache entry is replaced.
+%
+%   If the classes cannot be stored in the cache folder, for example
+%   because it is read-only, they are generated into saveDir without
+%   caching and the warning NWB:TypeCache:CacheNotWritable is issued, once
+%   per call.
 %
 %   Namespaces are processed in dependency order. A dependency that is not
 %   in namespaceInfoList must already have a specification in
@@ -46,6 +51,7 @@ function generateNamespaces(namespaceInfoList, saveDir)
 
     % Cache keys of the namespaces handled so far, used for their dependents.
     cacheKeys = containers.Map();
+    isCacheWritable = true;
 
     for iNamespace = 1:numel(namespaceInfoList)
         namespaceInfo = namespaceInfoList(iNamespace);
@@ -63,16 +69,30 @@ function generateNamespaces(namespaceInfoList, saveDir)
             markAsUsed(entryFolder)
         else
             generateIntoSaveDir(namespaceInfo, saveDir)
-            record = struct( ...
-                "Name", name, ...
-                "Version", namespaceInfo.version, ...
-                "CacheKey", cacheKey, ...
-                "SpecHash", specHash, ...
-                "GeneratorHash", generatorHash, ...
-                "Dependencies", {namespaceInfo.dependencies});
-            copyToCache(entryFolder, name, saveDir, record)
-            markAsUsed(entryFolder)
-            removeLeastRecentlyUsed(versionFolder, maxEntriesPerVersion)
+            if isCacheWritable
+                record = struct( ...
+                    "Name", name, ...
+                    "Version", namespaceInfo.version, ...
+                    "CacheKey", cacheKey, ...
+                    "SpecHash", specHash, ...
+                    "GeneratorHash", generatorHash, ...
+                    "Dependencies", {namespaceInfo.dependencies});
+                % The classes are already in saveDir, so any failure to
+                % store them in the cache is reported instead of raised.
+                try
+                    copyToCache(entryFolder, name, saveDir, record)
+                    markAsUsed(entryFolder)
+                    removeLeastRecentlyUsed(versionFolder, maxEntriesPerVersion)
+                catch storeError
+                    isCacheWritable = false;
+                    warning("NWB:TypeCache:CacheNotWritable", ...
+                        "Generated classes could not be stored in the cache folder ""%s"": %s\n" + ...
+                        "The classes in ""%s"" were generated without the cache. To cache " + ...
+                        "generated classes, set a folder you can write to with " + ...
+                        "setpref(""matnwb"", ""GeneratedTypesCacheFolder"", folder).", ...
+                        cacheFolder, storeError.message, saveDir)
+                end
+            end
         end
     end
     rehash()
@@ -181,12 +201,31 @@ function copyFromCache(entryFolder, name, saveDir)
     targetTypesFolder = getTypesFolder(saveDir, name);
     removeFolderIfPresent(targetTypesFolder)
     copyfile(getTypesFolder(entryFolder, name), targetTypesFolder)
+    makeWritableForUser(targetTypesFolder)
 
     namespacesFolder = fullfile(saveDir, "namespaces");
     if ~isfolder(namespacesFolder)
         mkdir(namespacesFolder)
     end
-    copyfile(fullfile(entryFolder, "namespace.mat"), fullfile(namespacesFolder, name + ".mat"))
+    targetSpecPath = fullfile(namespacesFolder, name + ".mat");
+    copyfile(fullfile(entryFolder, "namespace.mat"), targetSpecPath)
+    makeWritableForUser(targetSpecPath)
+end
+
+function makeWritableForUser(fileOrFolder)
+% makeWritableForUser - Give the current user write access to a file, or a folder and its contents.
+%
+%   copyfile keeps the permissions of the source, so classes copied from a
+%   read-only cache are read-only, and generating another version into
+%   saveDir could not replace them.
+
+    if ispc
+        % fileattrib takes a subset of users on UNIX only.
+        users = "";
+    else
+        users = "u";
+    end
+    fileattrib(fileOrFolder, "+w", users, "s")
 end
 
 function copyToCache(entryFolder, name, saveDir, record)
@@ -201,7 +240,11 @@ function copyToCache(entryFolder, name, saveDir, record)
     copyfile(fullfile(saveDir, "namespaces", name + ".mat"), fullfile(entryFolder, "namespace.mat"))
 
     % Write the record last: its presence marks the entry as complete.
-    fileId = fopen(fullfile(entryFolder, "record.json"), "w");
+    recordPath = fullfile(entryFolder, "record.json");
+    [fileId, openMessage] = fopen(recordPath, "w");
+    if fileId == -1
+        error("NWB:TypeCache:RecordNotWritten", "Could not write ""%s"": %s", recordPath, openMessage)
+    end
     fileCleanup = onCleanup(@() fclose(fileId));
     fwrite(fileId, jsonencode(record, "PrettyPrint", true), "char");
 end
@@ -212,7 +255,14 @@ function markAsUsed(entryFolder)
 %   The time is stored as text, because file modification times can have
 %   a resolution of a second, which cannot order entries used in quick
 %   succession.
+%
+%   In a cache folder that cannot be written, the time is not recorded.
+%   Entries can still be copied from such a folder, and the time is only
+%   used to choose which entries to remove, which needs write access too.
     fileId = fopen(fullfile(entryFolder, "last-used.txt"), "w");
+    if fileId == -1
+        return
+    end
     fileCleanup = onCleanup(@() fclose(fileId));
     fprintf(fileId, "%.6f", posixtime(datetime("now")));
 end
