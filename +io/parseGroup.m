@@ -90,6 +90,11 @@ else
     if isempty(root)
         %we are root
         if strcmp(Type.name, 'NWBFile')
+            % NwbFile is not created with io.createParsedType, which sets the
+            % read context for every other type, so set it here.
+            [~, contextCleanup] = matnwb.common.validation.internal.context("read"); %#ok<ASGLU>
+            [~, targetCleanup] = matnwb.common.validation.internal.validationTarget( ...
+                "TypeName", Type.typename, "Path", info.Name); %#ok<ASGLU>
             parsed = NwbFile(kwargs{:});
         else
             file.cloneNwbFileClass(Type.name, Type.typename);
