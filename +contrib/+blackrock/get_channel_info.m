@@ -1,5 +1,7 @@
 function [unit, conversion] = get_channel_info(elec_info)
 
+contrib.warnDeprecated("contrib.blackrock.get_channel_info");
+
 unit = elec_info.AnalogUnits;
 unit = unit(logical(unit));
 

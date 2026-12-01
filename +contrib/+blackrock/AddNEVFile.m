@@ -1,5 +1,6 @@
 function file = AddNEVFile(file, nev, starting_time)
 
+contrib.warnDeprecated("contrib.blackrock.AddNEVFile");
 
 if ~exist('starting_time', 'var') || isempty(starting_time)
     starting_time = 0.0;
