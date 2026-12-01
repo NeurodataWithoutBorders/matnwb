@@ -3,7 +3,9 @@ function nwb = nwbRead(filename, flags, options)
 %
 % Syntax:
 %  nwb = NWBREAD(filename) Reads the nwb file at filename and returns an
-%  NWBFile object representing its contents.
+%  NWBFile object representing its contents. Classes for the neurodata
+%  types in the file are generated from the schemas embedded in the file,
+%  or copied from the cache of generated classes (see generateCore).
 %
 %  nwb = NWBREAD(filename, flags) Reads the nwb file using optional
 %  flags controlling the mode for how to read the file. See input
