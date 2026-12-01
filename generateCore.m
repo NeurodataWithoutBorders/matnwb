@@ -28,6 +28,12 @@ function generateCore(version, options)
 %
 %     setpref("matnwb", "GeneratedTypesCacheFolder", cacheFolder)
 %
+%  If the cache folder cannot be written, classes are generated without
+%  the cache and the warning ``NWB:TypeCache:CacheNotWritable`` is shown.
+%  The cache folder can be deleted at any time: classes are then generated
+%  again when they are next needed. ``nwbClearGenerated`` does not
+%  delete it.
+%
 % Usage:
 %  Example 1 - Generate core schemas for the latest version of NWB::
 %

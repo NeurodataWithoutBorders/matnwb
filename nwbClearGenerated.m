@@ -15,7 +15,8 @@ function clearedNamespaceNames = nwbClearGenerated(targetFolder, options)
 %  
 %    - ClearCache (logical) -
 %      Whether to clear the cached schema data in the ``namespaces`` folder.
-%      Default is ``false``
+%      Default is ``false``. The cache of generated classes (see
+%      generateCore) is not cleared.
 %
 % Usage:
 %  Example 1 - Clear all generated classes in the matnwb root directory::
