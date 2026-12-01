@@ -52,7 +52,7 @@ classdef ReportSchemaViolationTest < matlab.unittest.TestCase
             testCase.verifySubstring(warningMessage, ...
                 ['Note: The value is kept as read. Exporting this object ' ...
                 'raises an error until the value is corrected.'])
-            testCase.verifyFalse(contains(warningMessage, 'While reading object'))
+            testCase.verifyFalse(contains(warningMessage, 'while reading object'))
         end
 
         function testReadContextWarnsWithValidationTarget(testCase)
@@ -90,7 +90,7 @@ classdef ReportSchemaViolationTest < matlab.unittest.TestCase
 
             [warningMessage, warningId] = lastwarn;
             testCase.verifyEqual(warningId, 'NWB:Test:SchemaViolation')
-            testCase.verifyFalse(contains(warningMessage, 'While reading object'))
+            testCase.verifyFalse(contains(warningMessage, 'while reading object'))
             testCase.verifySubstring(warningMessage, ...
                 'Note: Exporting this object raises an error until this is corrected.')
             testCase.verifyFalse(contains(warningMessage, 'kept as read'))
