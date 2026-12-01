@@ -98,7 +98,9 @@ classdef RaggedArrayColumn < types.untyped.abstract.ExpandableTableColumn
                 obj.LayoutOptionNames(end+1) = "ElementsPerSubGroup";
             end
         end
+    end
 
+    methods (Hidden)
         function nameValuePairs = toNameValuePairs(obj, columnName)
         % toNameValuePairs - Return the stored column objects as name-value pairs.
         %

@@ -42,7 +42,7 @@ argument builds a ragged column from data that is already flat, and its
 doubly-ragged column.
 
 To give such a column to a table constructor or to ``addColumn`` instead, wrap the same
-data and arguments in a ``types.untyped.RaggedArrayColumn``. See
+data and arguments in a :class:`types.untyped.RaggedArrayColumn`. See
 `Ragged array columns in a table constructor`_.
 
 .. note::
@@ -315,7 +315,7 @@ Ragged array columns in a table constructor
 -------------------------------------------
 ``addRaggedArrayColumn`` adds a column to a table that already exists. To create a table
 together with its ragged array columns, wrap the rows of each column in a
-``types.untyped.RaggedArrayColumn`` and pass it to the constructor under the column's name.
+:class:`types.untyped.RaggedArrayColumn` and pass it to the constructor under the column's name.
 A ``RaggedArrayColumn`` takes the same input forms as ``addRaggedArrayColumn`` and the same
 ``Description``, ``TargetTable``, ``Depth``, ``ElementsPerRow`` and ``ElementsPerSubGroup``
 arguments:
