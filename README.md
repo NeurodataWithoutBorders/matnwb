@@ -147,7 +147,7 @@ This package reads and writes NWB 2.0 files and does not support older formats.
 
 
 ## Third-party Support
-The `+contrib` folder contains tools for converting from other common data formats/specifications to NWB. Currently supported data types are TDT, MWorks, and Blackrock. We are interested in expanding this section to other data specifications and would greatly value your contribution!
+To convert data from acquisition systems such as Blackrock and TDT to NWB, use [NeuroConv](https://neuroconv.readthedocs.io/en/main/). The `+contrib` functions for TDT, MWorks and Blackrock data are deprecated and will be removed in MatNWB 3.0.0. They are archived in [NeurodataWithoutBorders/matnwb-contrib](https://github.com/NeurodataWithoutBorders/matnwb-contrib).
 
 ## Contributing
 For details on how to contribute to MatNWB, please stay tuned.
