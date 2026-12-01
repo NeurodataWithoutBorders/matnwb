@@ -27,5 +27,16 @@ classdef ListSchemaVersionsTest < matlab.unittest.TestCase
             problems = validateFunctionSignaturesJSON(signatureFile);
             testCase.verifyEmpty(problems)
         end
+
+        function testSignatureTemplateSuggestsBundledVersions(testCase)
+            % generateCore rebuilds resources/functionSignatures.json from
+            % this template and the generated classes.
+            templateFile = fullfile(misc.getMatnwbDir(), ...
+                "resources", "function_templates", "functionSignatures.json");
+
+            testCase.verifyEmpty(validateFunctionSignaturesJSON(templateFile))
+            testCase.verifySubstring(string(fileread(templateFile)), ...
+                """choices=matnwb.common.listSchemaVersions()""")
+        end
     end
 end
