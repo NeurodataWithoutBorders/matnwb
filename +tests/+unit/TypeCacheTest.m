@@ -198,6 +198,36 @@ classdef TypeCacheTest < matlab.unittest.TestCase
                 "Expected getCacheFolder to leave no preference behind.")
         end
 
+        function testUnwritableCacheFolderWarnsAndGenerates(testCase)
+            testCase.makeCacheFolderReadOnly()
+
+            testCase.verifyWarning( ...
+                @() testCase.generate([testCase.parseParentNamespace("0.1.0", "Parent doc."), ...
+                testCase.parseChildNamespace()]), ...
+                "NWB:TypeCache:CacheNotWritable")
+
+            testCase.verifyTrue(isfile(testCase.getSavedClassPath("test-cache", "CacheParent")))
+            testCase.verifyTrue(isfile(testCase.getSavedClassPath("test-cache-child", "CacheChild")))
+        end
+
+        function testReadOnlyCacheIsStillUsed(testCase)
+            parentInfo = testCase.parseParentNamespace("0.1.0", "Parent doc.");
+            testCase.generate(parentInfo)
+            testCase.addMarkerToCacheEntry("test-cache", "0.1.0", "CacheParent")
+            testCase.makeCacheFolderReadOnly()
+
+            testCase.verifyWarningFree(@() testCase.generate(parentInfo))
+
+            testCase.verifyTrue(testCase.hasMarker("test-cache", "CacheParent"), ...
+                "Expected the class to be copied from the read-only cache.")
+            % Classes copied from read-only files can be replaced in the save folder.
+            testCase.verifyWarning( ...
+                @() testCase.generate(testCase.parseParentNamespace("0.2.0", "Parent doc.")), ...
+                "NWB:TypeCache:CacheNotWritable")
+            testCase.verifyFalse(testCase.hasMarker("test-cache", "CacheParent"), ...
+                "Expected the classes of version 0.2.0 in the save folder.")
+        end
+
         function testSpecHashIsIndependentOfSourceFormat(testCase)
             yamlInfo = testCase.parseParentNamespace("0.1.0", "Parent doc.");
 
@@ -223,6 +253,21 @@ classdef TypeCacheTest < matlab.unittest.TestCase
     methods (Access = private)
         function generate(testCase, namespaceInfoList)
             matnwb.internal.typecache.generateNamespaces(namespaceInfoList, testCase.SaveFolder)
+        end
+
+        function makeCacheFolderReadOnly(testCase)
+        % makeCacheFolderReadOnly - Remove write permission from the cache folder and its contents.
+            testCase.assumeFalse(ispc, "The test sets POSIX folder permissions.")
+            fileattrib(testCase.CacheFolder, "-w", "a", "s")
+            testCase.addTeardown(@() fileattrib(testCase.CacheFolder, "+w", "u", "s"))
+
+            % Permissions do not stop the root user from writing.
+            probeFolder = fullfile(testCase.CacheFolder, "write-probe");
+            isCreated = mkdir(probeFolder);
+            if isCreated
+                rmdir(probeFolder)
+            end
+            testCase.assumeFalse(isCreated, "Could not make the cache folder read-only.")
         end
 
         function namespaceInfo = parseParentNamespace(testCase, version, typeDoc, options)
