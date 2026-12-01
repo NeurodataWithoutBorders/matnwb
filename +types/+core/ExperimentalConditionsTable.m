@@ -13,6 +13,9 @@ end
 properties (Constant, Access = private)
     DeclaredSchemaColumns = ["repetitions", "repetitions_index"];
 end
+properties (Constant, Access = private)
+    DeclaredSchemaColumnTypes = struct('repetitions', 'types.hdmf_common.DynamicTableRegion');
+end
 
 methods
     function obj = ExperimentalConditionsTable(varargin)
@@ -41,6 +44,7 @@ methods
         % Output Arguments:
         %  - experimentalConditionsTable (types.core.ExperimentalConditionsTable) - An ExperimentalConditionsTable object
         
+        varargin = types.util.dynamictable.expandTableColumns(varargin);
         obj = obj@types.hdmf_common.DynamicTable(varargin{:});
         
         

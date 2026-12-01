@@ -103,4 +103,4 @@ Next steps
 
 - Try the :doc:`Introduction Tutorial <../tutorials/intro>` for a full example with subject metadata, events, and processed data.
 - Learn how to read more complex files: :doc:`Reading files with MatNWB <../tutorials/read_demo>`.
-- Explore the `MatNWB API reference <https://matnwb.readthedocs.io/en/latest/pages/neurodata_types/core/index.html>`_.
+- Explore the :doc:`MatNWB API reference <../neurodata_types/core/index>`.

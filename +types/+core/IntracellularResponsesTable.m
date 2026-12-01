@@ -12,6 +12,9 @@ end
 properties (Constant, Access = private)
     DeclaredSchemaColumns = ["response"];
 end
+properties (Constant, Access = private)
+    DeclaredSchemaColumnTypes = struct('response', 'types.core.TimeSeriesReferenceVectorData');
+end
 
 methods
     function obj = IntracellularResponsesTable(varargin)
@@ -36,6 +39,7 @@ methods
         % Output Arguments:
         %  - intracellularResponsesTable (types.core.IntracellularResponsesTable) - An IntracellularResponsesTable object
         
+        varargin = types.util.dynamictable.expandTableColumns(varargin);
         varargin = [{'description' 'Table for storing intracellular response related metadata.'} varargin];
         obj = obj@types.hdmf_common.DynamicTable(varargin{:});
         

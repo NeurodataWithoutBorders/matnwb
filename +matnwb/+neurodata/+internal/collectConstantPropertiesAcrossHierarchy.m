@@ -12,41 +12,20 @@ function result = collectConstantPropertiesAcrossHierarchy(className, propertyNa
 %   propertyName (1,1) string - The constant property to collect.
 %
 % Output Arguments:
-%   result - A string array containing the aggregated property values.
+%   result - A string array containing the aggregated property values. Each
+%   value is listed once, and the values of the given class come before the
+%   values of its parent types.
 %
-% Assumptions:
-%   1. Class name is the name of a generated neurodata type
-%   2. A parent neurodata type (superclass) is always defined as the first
-%      superclass if a class inherits from multiple classes.
-    
+% See also matnwb.neurodata.internal.listConstantPropertyAcrossHierarchy
+
     arguments
         className (1,1) string
         propertyName (1,1) string
     end
 
-    result = string.empty(1, 0);
-    currentType = className;
+    valuesPerClass = matnwb.neurodata.internal.listConstantPropertyAcrossHierarchy( ...
+        className, propertyName);
+    stringLists = cellfun(@string, valuesPerClass, 'UniformOutput', false);
 
-    % NWB parent type inheritance is represented by the first superclass.
-    % Additional superclasses are mixins and implementation base classes.
-    while ~strcmp(currentType, 'types.untyped.MetaClass')
-        
-        metaClass = meta.class.fromName(currentType);
-        
-        isProp = strcmp({metaClass.PropertyList.Name}, propertyName);
-        if any(isProp)
-            result = [result, ...
-                string(metaClass.PropertyList(isProp).DefaultValue)]; %#ok<AGROW>
-        end
-    
-        if isempty(metaClass.SuperclassList)
-            break % Reached the base type
-        end
-
-        % Get superclass for next iteration. NWB parent type should 
-        % always be the first superclass in the list
-        currentType = metaClass.SuperclassList(1).Name;
-    end
-
-    result = unique(result, 'stable');
+    result = unique([string.empty(1, 0), stringLists{:}], 'stable');
 end

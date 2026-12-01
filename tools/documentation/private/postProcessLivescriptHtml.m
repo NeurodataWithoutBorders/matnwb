@@ -3,7 +3,8 @@ function postProcessLivescriptHtml(htmlFile)
     % 
     % This function performs the following actions:
     %   - Fix online livescript crosslinks when using iframes
-    %   - Ensures all https links will open in top frame and not embedded iframe
+    %   - Ensures all http and https links will open in top frame and not embedded iframe
+    %   - Point links to the MatNWB docs at the docs version the page is served from
     %   - Improve reactivity of embedded images
     %   - Add a copy button to all code blocks
     %
@@ -33,17 +34,22 @@ function postProcessLivescriptHtml(htmlFile)
     cssLinkElement = '<link rel="stylesheet" href="css/livescript.css">';
     htmlContent = insertAfter(htmlContent, '</title>', [cssLinkElement newline]);
 
-    % Add a javascript function that updates all <a> tags that has a 
-    % href attribute starting with "https:" or ending with ".html" by adding or 
-    % updating the target attribute to "top".
+    % Add a javascript function that replaces the
+    % "https://matnwb.readthedocs.io/en/latest/" prefix of links to the MatNWB
+    % docs with the root of the docs build the page is served from, so that a
+    % reader of a versioned build stays in that version. This applies to every
+    % page served over http or https, embedded in an iframe or not.
     %
-    % Additionally, it will update relative tutorial links to point to the main
-    % tutorial pages in the online documentation, instead of pointing to the
-    % static htmls (which are embedded as iframes in the main tutorial pages).
-    %
-    % The purpose of this function is to ensure links open in the top frame
-    % and not an iframe for tutorial/livescript htmls which are embedded in an 
+    % For tutorial/livescript htmls which are embedded in an iframe, the
+    % function also updates all <a> tags that have a href attribute starting
+    % with "http:" or "https:", or ending with ".html", by setting the target
+    % attribute to "_top", so that links open in the top frame and not in the
     % iframe.
+    %
+    % Additionally, in an iframe it will update relative tutorial links to
+    % point to the main tutorial pages in the online documentation, instead of
+    % pointing to the static htmls (which are embedded as iframes in the main
+    % tutorial pages).
     assert(isfile(fullfile(htmlStaticDir, 'js', 'iframe-link-handler.js')))
     htmlContent = appendJavascriptElement(htmlContent, 'js/iframe-link-handler.js');
 

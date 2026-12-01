@@ -16,6 +16,9 @@ end
 properties (Constant, Access = private)
     DeclaredSchemaColumns = ["stimulus", "stimulus_template"];
 end
+properties (Constant, Access = private)
+    DeclaredSchemaColumnTypes = struct('stimulus', 'types.core.TimeSeriesReferenceVectorData', 'stimulus_template', 'types.core.TimeSeriesReferenceVectorData');
+end
 
 methods
     function obj = IntracellularStimuliTable(varargin)
@@ -42,6 +45,7 @@ methods
         % Output Arguments:
         %  - intracellularStimuliTable (types.core.IntracellularStimuliTable) - An IntracellularStimuliTable object
         
+        varargin = types.util.dynamictable.expandTableColumns(varargin);
         varargin = [{'description' 'Table for storing intracellular stimulus related metadata.'} varargin];
         obj = obj@types.hdmf_common.DynamicTable(varargin{:});
         

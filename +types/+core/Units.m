@@ -33,6 +33,9 @@ end
 properties (Constant, Access = private)
     DeclaredSchemaColumns = ["electrode_group", "electrodes", "electrodes_index", "obs_intervals", "obs_intervals_index", "spike_times", "spike_times_index", "waveform_mean", "waveform_sd", "waveforms", "waveforms_index", "waveforms_index_index"];
 end
+properties (Constant, Access = private)
+    DeclaredSchemaColumnTypes = struct('electrodes', 'types.hdmf_common.DynamicTableRegion');
+end
 
 methods
     function obj = Units(varargin)
@@ -101,6 +104,7 @@ methods
         % Output Arguments:
         %  - units (types.core.Units) - A Units object
         
+        varargin = types.util.dynamictable.expandTableColumns(varargin);
         varargin = [{'waveform_mean_unit' 'volts' 'waveform_sd_unit' 'volts' 'waveforms_unit' 'volts'} varargin];
         obj = obj@types.hdmf_common.DynamicTable(varargin{:});
         

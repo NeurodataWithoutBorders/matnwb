@@ -13,6 +13,9 @@ end
 properties (Constant, Access = private)
     DeclaredSchemaColumns = ["recordings", "recordings_index"];
 end
+properties (Constant, Access = private)
+    DeclaredSchemaColumnTypes = struct('recordings', 'types.hdmf_common.DynamicTableRegion');
+end
 
 methods
     function obj = SimultaneousRecordingsTable(varargin)
@@ -41,6 +44,7 @@ methods
         % Output Arguments:
         %  - simultaneousRecordingsTable (types.core.SimultaneousRecordingsTable) - A SimultaneousRecordingsTable object
         
+        varargin = types.util.dynamictable.expandTableColumns(varargin);
         obj = obj@types.hdmf_common.DynamicTable(varargin{:});
         
         
