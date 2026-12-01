@@ -1,6 +1,8 @@
 function file = AddNSFile(file, ns, starting_time)
 % ns can be filepath or data structure
 
+contrib.warnDeprecated("contrib.blackrock.AddNSFile");
+
 if ~exist('starting_time','var') || isempty(starting_time)
     starting_time = 0.0;
 end
