@@ -1,5 +1,7 @@
 function nwbfile = addECoG(nwbfile, streams, electrode_table_region, ecog_channels, blockpath)
 
+contrib.warnDeprecated("contrib.tdt.addECoG");
+
 rv = types.untyped.RegionView('/general/extracellular_ephys/electrodes',...
     {[1 sum(elecs)]});
 

@@ -1,4 +1,6 @@
 function TDT2NWB(blockpath, nwb_path)
+    contrib.warnDeprecated("contrib.tdt.TDT2NWB");
+
     [basepath, blockname] = fileparts(blockpath);
 
     if ~exist('nwb_path', 'var') || isempty(nwb_path)
