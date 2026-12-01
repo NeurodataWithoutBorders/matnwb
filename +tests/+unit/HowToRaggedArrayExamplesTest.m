@@ -18,9 +18,11 @@ classdef HowToRaggedArrayExamplesTest < tests.abstract.NwbTestCase
             % so together they must define every variable they use. The
             % code between the snippet markers is written to a function
             % file, in the order of the example file, and run on its own.
+            % Git checks the file out with CRLF line endings on Windows, so
+            % each line break may be preceded by a carriage return.
             exampleFile = fullfile(exampleFolder(), 'ragged_arrays_examples.m');
             snippets = regexp(fileread(exampleFile), ...
-                '% snippet: \S+[ \t]*\n(.*?)\n[ \t]*% end snippet', 'tokens');
+                '% snippet: \S+[ \t]*\r?\n(.*?)\r?\n[ \t]*% end snippet', 'tokens');
             testCase.assertNotEmpty(snippets, 'No snippets found in the example file.');
             snippetCode = cellfun(@(token) token{1}, snippets, 'UniformOutput', false);
 
