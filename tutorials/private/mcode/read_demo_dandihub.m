@@ -134,6 +134,6 @@ axis('tight')
 % public NWB datasets. This particular dataset was published with an extensive 
 % open analysis conducted in both MATLAB and Python, which you can find <https://github.com/rutishauserlab/recogmem-release-NWB 
 % here>. For more datasets, or to publish your own NWB data for free, check out 
-% the DANDI archive <http://dandiarchive.org/ here>. 
+% the DANDI archive <https://dandiarchive.org/ here>. 
 % 
 %
