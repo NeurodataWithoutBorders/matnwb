@@ -2,7 +2,9 @@ function matnwb_exportTutorials(options)
 % matnwb_exportTutorials - Export mlx tutorial files to the specified output format
 %
 % Note: This function will ignore the following live scripts:
-%  - basicUsage.mlx : depends on output from convertTrials.m
+%  - convertTrials.mlx : needs the CRCNS ALM-3 dataset, located through the
+%    CRCNS_ALM3_ROOT_PATH environment variable
+%  - basicUsage.mlx : depends on output from convertTrials.mlx
 %  - read_demo.mlx : depends on external data, potentially slow
 %  - remote_read.mlx : Uses nwbRead on s3 url, potentially very slow]
 %
@@ -28,7 +30,7 @@ function matnwb_exportTutorials(options)
         options.Expression (1,1) string = "*" % Filter by expression
         options.FileNames (1,:) string = string.empty % Filter by file names
         options.FilePaths (1,:) string = string.empty % Export specified files
-        options.IgnoreFiles (1,:) string = ["basicUsage", "read_demo", "remote_read"];
+        options.IgnoreFiles (1,:) string = ["convertTrials", "basicUsage", "read_demo", "remote_read"];
         options.RunLivescript (1,1) logical = true
     end
 
@@ -78,14 +80,31 @@ function matnwb_exportTutorials(options)
     % temporary folder which is cleaned up afterwards
     currentDir = pwd();
     cleanupWorkdir = onCleanup(@(fp) cd(currentDir));
+    % With the recycle state on, delete moves a file to the recycle folder.
+    % convertTrials deletes its previous output file of about 9 GB, so
+    % deleted files are removed permanently while the live scripts run.
+    recycleState = recycle('off');
+    recycleCleanupObj = onCleanup(@() recycle(recycleState));
 
-    tempDir = fullfile(tempdir, 'nwbTutorials');
-    if ~isfolder(tempDir); mkdir(tempDir); end
+    % Each call gets a folder of its own. A call removes its folder when it
+    % finishes, and a folder shared with a call in another MATLAB session
+    % would still be the current folder of that call.
+    tempDir = tempname();
+    mkdir(tempDir)
     disp('Changing into temporary directory:')
     cd(tempDir)
 
     cleanupDeleteTempFiles = onCleanup(@(fp) rmdir(tempDir, 's'));
     disp(tempDir)
+
+    % A live script can call a function file that sits next to it in the
+    % tutorials folder. The current folder is the temporary directory, so
+    % the tutorials folder goes on the search path while the live scripts
+    % run.
+    if ~ismember(nwbTutorialDir, string(strsplit(path, pathsep)))
+        addpath(nwbTutorialDir)
+        cleanupSearchPath = onCleanup(@() rmpath(nwbTutorialDir));
+    end
 
     evalin('base','clearvars')
 
@@ -103,6 +122,7 @@ function matnwb_exportTutorials(options)
             % versions, and this can lead to errors in livescript runs due
             % to schema version conflicts.
             evalin('base','clearvars')
+            assertLiveScriptRanWithoutError(sourcePath)
         end
         
         for j = 1:numel(exportFormat)
@@ -113,6 +133,33 @@ function matnwb_exportTutorials(options)
                 postProcessLivescriptHtml(targetFilePath)
             end
         end
+    end
+end
+
+function assertLiveScriptRanWithoutError(liveScriptPath)
+% assertLiveScriptRanWithoutError - Raise an error if the last run of a live script failed.
+%
+% A live script that fails does not raise an error where it is run. It saves
+% the error as one of its outputs. A live script file is a zip archive, and
+% its part matlab/output.xml holds the outputs and the status of the last
+% run: "error" if the run stopped with an error, "ready" otherwise.
+
+    unzipFolder = tempname();
+    cleanupUnzipFolder = onCleanup(@() rmdir(unzipFolder, 's'));
+    unzip(liveScriptPath, unzipFolder);
+    runOutputs = fileread(fullfile(unzipFolder, 'matlab', 'output.xml'));
+
+    if contains(runOutputs, '<outputStatus>error</outputStatus>')
+        errorText = extractBetween(runOutputs, ...
+            '<type>error</type><outputData><text>', '</text>');
+        % The text is XML, in which these five characters are written as
+        % entities.
+        errorText = replace(errorText, ...
+            {'&lt;', '&gt;', '&quot;', '&apos;', '&amp;'}, {'<', '>', '"', '''', '&'});
+        error('NWB:ExportTutorials:LiveScriptError', ...
+            ['The live script "%s" stopped with an error when it was run:\n%s\n', ...
+            'The file is saved with the outputs of that run, and it was not exported.'], ...
+            liveScriptPath, strjoin(errorText, newline))
     end
 end
 
