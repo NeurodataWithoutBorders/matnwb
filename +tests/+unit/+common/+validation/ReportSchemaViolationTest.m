@@ -49,8 +49,9 @@ classdef ReportSchemaViolationTest < matlab.unittest.TestCase
                 warningMessage, 'The value does not match the schema.')
             testCase.verifySubstring( ...
                 warningMessage, 'The nested validation failed.')
-            testCase.verifySubstring( ...
-                warningMessage, 'The non-conforming value is kept.')
+            testCase.verifySubstring(warningMessage, ...
+                ['Note: The value is kept as read. Exporting this object ' ...
+                'raises an error until the value is corrected.'])
             testCase.verifyFalse(contains(warningMessage, 'While reading object'))
         end
 
@@ -90,6 +91,9 @@ classdef ReportSchemaViolationTest < matlab.unittest.TestCase
             [warningMessage, warningId] = lastwarn;
             testCase.verifyEqual(warningId, 'NWB:Test:SchemaViolation')
             testCase.verifyFalse(contains(warningMessage, 'While reading object'))
+            testCase.verifySubstring(warningMessage, ...
+                'Note: Exporting this object raises an error until this is corrected.')
+            testCase.verifyFalse(contains(warningMessage, 'kept as read'))
         end
 
         function testWriteContextRaisesErrorWithWarnInsteadOfError(testCase)
