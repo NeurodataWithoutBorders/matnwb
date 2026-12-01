@@ -235,6 +235,27 @@ classdef CheckDtypeTest < matlab.unittest.TestCase
                 'NWB:CheckDType:NestedCompoundNotSupported')
         end
 
+        function testCompoundDataStubAcceptsTextForDatetimeMember(testCase)
+            % A date member is stored as text, so its recorded type is 'char'.
+            expectedTypes = struct('index', 'uint32', 'timestamp', 'datetime');
+            stub = testCase.createStubForMissingFile( ...
+                struct('index', 'uint32', 'timestamp', 'char'));
+
+            value = testCase.verifyWarningFree( ...
+                @() types.util.checkDtype('data', expectedTypes, stub));
+            testCase.verifySameHandle(value, stub)
+        end
+
+        function testCompoundDataStubRejectsNumberForDatetimeMember(testCase)
+            expectedTypes = struct('index', 'uint32', 'timestamp', 'datetime');
+            stub = testCase.createStubForMissingFile( ...
+                struct('index', 'uint32', 'timestamp', 'double'));
+
+            testCase.verifyError( ...
+                @() types.util.checkDtype('data', expectedTypes, stub), ...
+                'NWB:CheckDType:TypeMismatch')
+        end
+
         function testNumericDataStubOfWrongTypeWarns(testCase)
             warningId = 'NWB:CheckDataType:NeedsManualConversion';
             previousWarningState = warning('on', warningId);

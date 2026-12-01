@@ -403,7 +403,14 @@ function validateCompoundTypeDescriptor(name, expectedTypeDesc, actualTypeDesc)
             types.util.correctType(dummyValue, expectedType);
 
         else
-            assert(strcmp(expectedType, actualType), ...
+            % HDF5 has no date type, so an isodatetime member is stored as a
+            % variable length string, which is recorded as 'char'.
+            if strcmp(expectedType, 'datetime')
+                expectedRecordedType = 'char';
+            else
+                expectedRecordedType = expectedType;
+            end
+            assert(strcmp(expectedRecordedType, actualType), ...
                 'NWB:CheckDType:TypeMismatch', ...
                 'Field ''%s.%s'' has type mismatch: expected ''%s'' but DataStub has ''%s''', ...
                 name, expectedName, expectedType, actualType);
