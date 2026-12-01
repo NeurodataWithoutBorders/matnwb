@@ -35,15 +35,15 @@
 % 
 % 2. Determine the path of the plugin installation. In the Command Prompt, run:
 % 
-% |python -c "import hdf5plugin; print(hdf5plugin.PLUGINS_PATH)|
+% |python -c "import hdf5plugin; print(hdf5plugin.PLUGINS_PATH)"|
 % 
-% 2. Set the environment variable |HDF5_PLUGIN_PATH| to point to the local installation 
+% 3. Set the environment variable |HDF5_PLUGIN_PATH| to point to the local installation 
 % of the plugins (from |hdf5plugin.PLUGINS_PATH|) through _System Properties > 
 % Advanced > Environment Variables:_
 % 
 % 
 % 
-% 3. Restart MATLAB.
+% 4. Restart MATLAB.
 % 
 % That's it! Now you can read datasets that use the following filters:
 %% 
@@ -93,7 +93,7 @@ zstdProperty.parameters = 4; % compression level.
 ShuffleProperty = Shuffle();
 dynamicProperties = [ShuffleProperty zstdProperty];
 % Writing
-% The |DataPipe| class takes in a keyword argument called f|ilters| which is 
+% The |DataPipe| class takes in a keyword argument called |filters| which is 
 % an array of |DynamicFilter| objects. Supplying a |'filters'| argument will deactivate 
 % the default GZIP compression.
 

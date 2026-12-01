@@ -666,7 +666,7 @@ end
 nwbExport(nwb, nwbFilePath);
 %% Inspect the NWB file using nwbinspector
 % Note: The following function assumes the nwbinspector tool is installed. See 
-% `|help inspectNwbFile|`
+% |help inspectNwbFile|.
 
 % The file_path column is left out, because every row refers to the same file.
 inspectNwbFile(nwbFilePath, 'VariableOrder', ...
