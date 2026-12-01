@@ -24,7 +24,7 @@ function writeFunctionSignatures(saveDir)
     matnwbDir = string(misc.getMatnwbDir());
     if isSameFolder(saveDir, matnwbDir)
         templatePath = fullfile(matnwbDir, "resources", "function_templates", "functionSignatures.json");
-        entryBlocks = getObjectContent(fileread(templatePath, "Encoding", "UTF-8"));
+        entryBlocks = getObjectContent(readUtf8Text(templatePath));
     else
         entryBlocks = """_schemaVersion"": ""1.0.0""";
     end
@@ -34,7 +34,7 @@ function writeFunctionSignatures(saveDir)
     fragmentList = fragmentList(sortIndex);
     for iFragment = 1:numel(fragmentList)
         fragmentPath = fullfile(fragmentList(iFragment).folder, fragmentList(iFragment).name);
-        fragmentContent = getObjectContent(fileread(fragmentPath, "Encoding", "UTF-8"));
+        fragmentContent = getObjectContent(readUtf8Text(fragmentPath));
         if strlength(fragmentContent) > 0
             entryBlocks(end+1) = fragmentContent; %#ok<AGROW>
         end
@@ -48,6 +48,19 @@ function writeFunctionSignatures(saveDir)
     fileId = fopen(fullfile(resourcesFolder, "functionSignatures.json"), "w", "n", "UTF-8");
     fileCleanup = onCleanup(@() fclose(fileId));
     fprintf(fileId, "%s", fileText);
+end
+
+function text = readUtf8Text(filePath)
+% readUtf8Text - Read a UTF-8 encoded text file.
+%
+%   fopen takes the encoding in every MATLAB release that matnwb supports.
+
+    [fileId, openMessage] = fopen(filePath, "r", "n", "UTF-8");
+    if fileId == -1
+        error("NWB:FunctionSignatures:FileNotRead", "Could not read ""%s"": %s", filePath, openMessage)
+    end
+    fileCleanup = onCleanup(@() fclose(fileId));
+    text = string(fread(fileId, [1, Inf], "*char"));
 end
 
 function content = getObjectContent(jsonText)
