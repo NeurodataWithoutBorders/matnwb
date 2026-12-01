@@ -7,12 +7,13 @@ function nameValuePairs = expandTableColumns(nameValuePairs)
 %  types.untyped.abstract.ExpandableTableColumn, with the pairs that
 %  column.toNameValuePairs(columnName) returns. For a
 %  types.untyped.RaggedArrayColumn these are
-%  {columnName, data, '<columnName>_index', index, ...}. Other pairs are
-%  returned unchanged and in order.
+%  {columnName, data, '<columnName>_index', index, ...}, and for a
+%  types.untyped.EnumColumn {columnName, enumData, '<columnName>_elements',
+%  elements}. Other pairs are returned unchanged and in order.
 %
 % Generated DynamicTable constructors and DynamicTableBase.addColumn call
-% this before they parse their arguments, so each receives the VectorData
-% and VectorIndex objects it validates.
+% this before they parse their arguments, so each receives the objects it
+% validates.
 
     arguments
         nameValuePairs (1,:) cell

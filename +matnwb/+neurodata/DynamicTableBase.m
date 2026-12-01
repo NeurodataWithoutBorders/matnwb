@@ -86,9 +86,10 @@ classdef (Abstract) DynamicTableBase < handle
         %
         %  - columnVector (VectorData | VectorIndex | types.untyped.abstract.ExpandableTableColumn) -
         %    Corresponding VectorData or VectorIndex for the new column. An
-        %    ExpandableTableColumn, such as a types.untyped.RaggedArrayColumn,
-        %    adds the column together with the objects it is stored with, for
-        %    example '<columnName>_index'.
+        %    ExpandableTableColumn, such as a types.untyped.RaggedArrayColumn
+        %    or a types.untyped.EnumColumn, adds the column together with the
+        %    objects it is stored with, for example '<columnName>_index' or
+        %    '<columnName>_elements'.
         %
         % Note:
         %   The height of the columns to be appended must match the height of 
@@ -281,6 +282,66 @@ classdef (Abstract) DynamicTableBase < handle
 
             forwardedOptions = namedargs2cell(options);
             obj.addRaggedArrayColumn(columnName, data, forwardedOptions{:}, 'Depth', 2);
+        end
+
+        function addEnumColumn(obj, columnName, values, options)
+        % addEnumColumn - Add a column whose values come from a fixed set of elements.
+        %
+        % Syntax:
+        %  dynamicTable.addEnumColumn(columnName, values) Adds a column from a
+        %  categorical array or from text. The column is stored as a
+        %  types.hdmf_experimental.EnumData named columnName, with one uint8
+        %  index per row, and the elements are stored in a VectorData named
+        %  '<columnName>_elements', which is not listed in colnames.
+        %
+        %  dynamicTable.addEnumColumn(columnName, values, Name, Value) Adds the
+        %  column using optional name-value pairs.
+        %
+        % Input Arguments:
+        %  - columnName (string) -
+        %    Name of the new column in the table.
+        %
+        %  - values (categorical | string | cell array of character vectors | numeric) -
+        %    One value per row of the table. Numeric values are 0-based
+        %    indices into Elements. See types.untyped.EnumColumn.
+        %
+        %  - options (name-value pairs) -
+        %    Optional name-value pairs. Available options:
+        %
+        %    - Description (string) -
+        %      Description stored on the EnumData column. Default: "no description".
+        %
+        %    - Elements (string | cell array of character vectors) -
+        %      The elements, in the order their indices refer to them. Required
+        %      for numeric values. Default: the categories of the categorical
+        %      array, or of categorical(values) for text.
+        %
+        % Usage:
+        %  Example 1 - Add the cell type of three units::
+        %
+        %    units = types.core.Units('colnames', {}, 'description', 'units');
+        %    units.addEnumColumn('cell_type', ["pyramidal", "interneuron", "pyramidal"], ...
+        %        'Description', "cell type of each unit");
+        %
+        %  Example 2 - Add the same column from indices into a list of elements::
+        %
+        %    units = types.core.Units('colnames', {}, 'description', 'units');
+        %    units.addEnumColumn('cell_type', [1 0 1], ...
+        %        'Elements', ["interneuron", "pyramidal"]);
+        %
+        % See also:
+        %   types.untyped.EnumColumn, addColumn
+
+            arguments
+                obj (1,1) {matnwb.common.validation.mustBeDynamicTable}
+                columnName (1,1) string
+                values
+                options.Description (1,1) string = matnwb.common.constant.DESCRIPTION_PLACEHOLDER
+                options.Elements {mustBeText}
+            end
+
+            columnOptions = namedargs2cell(options);
+            obj.addColumn(columnName, types.untyped.EnumColumn(values, columnOptions{:}));
         end
 
         function row = getRow(obj, rowIndices, options)
