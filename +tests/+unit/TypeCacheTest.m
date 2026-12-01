@@ -185,6 +185,19 @@ classdef TypeCacheTest < matlab.unittest.TestCase
                 "Expected genpath to skip the folders that hold cached classes.")
         end
 
+        function testDefaultFolderIsNotSavedAsPreference(testCase)
+            rmpref("matnwb", "GeneratedTypesCacheFolder")
+            % Runs before the teardown of the PreferenceFixture, which
+            % expects the preference to exist.
+            testCase.addTeardown(@() setpref("matnwb", "GeneratedTypesCacheFolder", testCase.CacheFolder))
+
+            cacheFolder = matnwb.internal.typecache.getCacheFolder();
+
+            testCase.verifyEqual(cacheFolder, string(fullfile(misc.getMatnwbDir(), "generated-types-cache")))
+            testCase.verifyFalse(ispref("matnwb", "GeneratedTypesCacheFolder"), ...
+                "Expected getCacheFolder to leave no preference behind.")
+        end
+
         function testSpecHashIsIndependentOfSourceFormat(testCase)
             yamlInfo = testCase.parseParentNamespace("0.1.0", "Parent doc.");
 

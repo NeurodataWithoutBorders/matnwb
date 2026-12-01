@@ -12,6 +12,12 @@ function cacheFolder = getCacheFolder()
 %
 %       setpref("matnwb", "GeneratedTypesCacheFolder", fullfile(userpath, "matnwb-types"))
 
-    defaultFolder = fullfile(misc.getMatnwbDir(), "generated-types-cache");
-    cacheFolder = string(getpref("matnwb", "GeneratedTypesCacheFolder", defaultFolder));
+    % getpref with a default value saves the default as a preference, and
+    % every other matnwb folder of this MATLAB release would then use the
+    % cache of this one.
+    if ispref("matnwb", "GeneratedTypesCacheFolder")
+        cacheFolder = string(getpref("matnwb", "GeneratedTypesCacheFolder"));
+    else
+        cacheFolder = string(fullfile(misc.getMatnwbDir(), "generated-types-cache"));
+    end
 end
