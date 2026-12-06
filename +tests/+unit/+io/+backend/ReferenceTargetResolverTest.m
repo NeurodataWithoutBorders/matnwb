@@ -130,6 +130,22 @@ classdef ReferenceTargetResolverTest < matlab.unittest.TestCase
                 resolver.resolve(datasetId, referenceType, rawReference), '/z_target');
         end
 
+        function resolveMatchesGetNameForHardLinksInOriginalFormat(testCase)
+            % In a file in the original HDF5 format, which MatNWB and h5py
+            % write by default, the path recorded first for an object by
+            % listObjectPaths is the path H5R.get_name returns.
+            [resolvedPaths, getNamePaths] = testCase.resolveHardLinkedTargets("default");
+            testCase.verifyEqual(resolvedPaths, getNamePaths);
+        end
+
+        function resolveFindsSameObjectForHardLinksInLatestFormat(testCase)
+            % In a file written with libver "latest", H5R.get_name may return
+            % another of the object's paths than the resolver does. Both
+            % paths name the same object, which resolveHardLinkedTargets
+            % verifies for every reference.
+            testCase.resolveHardLinkedTargets("latest");
+        end
+
         function objectPathsAreGatheredOnFirstResolve(testCase)
             fileId = H5F.open(testCase.FileName, 'H5F_ACC_RDONLY', 'H5P_DEFAULT');
             fileCleanup = onCleanup(@() H5F.close(fileId)); %#ok<NASGU>
@@ -172,6 +188,46 @@ classdef ReferenceTargetResolverTest < matlab.unittest.TestCase
     end
 
     methods (Access = private)
+        function [resolvedPaths, getNamePaths] = resolveHardLinkedTargets(testCase, libraryVersion)
+        % resolveHardLinkedTargets - Resolve references to hard-linked objects
+        % with a resolver built from h5info, and verify that each resolved
+        % path is a path of the referenced object and names the same object
+        % as the path H5R.get_name returns.
+            import matlab.unittest.constraints.IsSubsetOf
+            import matlab.unittest.fixtures.TemporaryFolderFixture
+
+            folderFixture = testCase.applyFixture(TemporaryFolderFixture);
+            fileName = fullfile(folderFixture.Folder, "hard-linked-objects.h5");
+            objectPaths = createHardLinkedObjectsFile(fileName, libraryVersion);
+
+            resolver = io.backend.hdf5.ReferenceTargetResolver( ...
+                io.backend.hdf5.ReferenceTargetResolver.listObjectPaths(h5info(fileName)));
+
+            fileId = H5F.open(fileName, 'H5F_ACC_RDONLY', 'H5P_DEFAULT');
+            fileCleanup = onCleanup(@() H5F.close(fileId)); %#ok<NASGU>
+            datasetId = H5D.open(fileId, '/refs');
+            datasetCleanup = onCleanup(@() H5D.close(datasetId)); %#ok<NASGU>
+            rawReferences = H5D.read(datasetId);
+
+            referenceType = H5ML.get_constant_value('H5R_OBJECT');
+            numReferences = size(rawReferences, 2);
+            resolvedPaths = cell(1, numReferences);
+            getNamePaths = cell(1, numReferences);
+            for iReference = 1:numReferences
+                rawReference = rawReferences(:, iReference);
+                resolvedPaths{iReference} = resolver.resolve(datasetId, referenceType, rawReference);
+                getNamePaths{iReference} = H5R.get_name(datasetId, referenceType, rawReference);
+
+                testCase.verifyThat(string(resolvedPaths{iReference}), ...
+                    IsSubsetOf(objectPaths{iReference}));
+                testCase.verifyEqual( ...
+                    getObjectIdentity(fileId, resolvedPaths{iReference}), ...
+                    getObjectIdentity(fileId, getNamePaths{iReference}), ...
+                    sprintf('"%s" and "%s" name different objects.', ...
+                        resolvedPaths{iReference}, getNamePaths{iReference}));
+            end
+        end
+
         function resolver = createResolver(testCase)
             objectPaths = io.backend.hdf5.ReferenceTargetResolver.listObjectPaths( ...
                 h5info(testCase.FileName));
@@ -205,4 +261,93 @@ function createHardLinkedReferenceFile(fileName)
     referencesCleanup = onCleanup(@() H5D.close(referencesId)); %#ok<NASGU>
     rawReference = H5R.create(fileId, '/z_target', 'H5R_OBJECT', -1);
     H5D.write(referencesId, 'H5ML_DEFAULT', 'H5S_ALL', 'H5S_ALL', 'H5P_DEFAULT', rawReference);
+end
+
+function objectPaths = createHardLinkedObjectsFile(fileName, libraryVersion)
+% createHardLinkedObjectsFile - Write objects reachable by several hard
+% links, and a dataset /refs holding one object reference to each.
+%
+% /compact holds 4 datasets and /dense 40, so that in the "latest" format
+% one group stores its links compactly and the other in dense storage.
+% Each dataset has a second link in its group that sorts before its first
+% name, the datasets in /dense have a third link that sorts after it, and
+% /compact is also linked as /a_compact_alias.
+%
+% Input Arguments:
+%  - fileName (string) - File to create.
+%  - libraryVersion (string) - "default" to write the original HDF5 format,
+%    or "latest" to set the library version bounds to H5F_LIBVER_LATEST.
+%
+% Output Arguments:
+%  - objectPaths (cell) - For each reference in /refs, a string array of
+%    every path of the object it points to.
+    fileAccessId = H5P.create('H5P_FILE_ACCESS');
+    if libraryVersion == "latest"
+        H5P.set_libver_bounds(fileAccessId, 'H5F_LIBVER_LATEST', 'H5F_LIBVER_LATEST');
+    end
+    fileId = H5F.create(fileName, 'H5F_ACC_TRUNC', 'H5P_DEFAULT', fileAccessId);
+    H5P.close(fileAccessId);
+    fileCleanup = onCleanup(@() H5F.close(fileId)); %#ok<NASGU>
+
+    numCompactDatasets = 4;
+    numDenseDatasets = 40;
+    compactGroupPaths = ["/compact", "/a_compact_alias"];
+
+    for groupPath = ["/compact", "/dense"]
+        groupId = H5G.create(fileId, char(groupPath), 'H5P_DEFAULT', 'H5P_DEFAULT', 'H5P_DEFAULT');
+        H5G.close(groupId);
+    end
+
+    targetSpaceId = H5S.create_simple(1, 3, []);
+    targetSpaceCleanup = onCleanup(@() H5S.close(targetSpaceId)); %#ok<NASGU>
+
+    objectPaths = cell(1, numCompactDatasets + numDenseDatasets + 1);
+    for iDataset = 1:numCompactDatasets
+        datasetNames = [sprintf("z_data%d", iDataset), sprintf("a_alias%d", iDataset)];
+        createLinkedDataset(fileId, targetSpaceId, "/compact/" + datasetNames);
+        % Linking /compact a second time adds two more paths to each dataset in it.
+        objectPaths{iDataset} = reshape(compactGroupPaths' + "/" + datasetNames, 1, []);
+    end
+    for iDataset = 1:numDenseDatasets
+        datasetPaths = "/dense/" + [sprintf("m_data%02d", iDataset), ...
+            sprintf("b_alias%02d", iDataset), sprintf("x_alias%02d", iDataset)];
+        createLinkedDataset(fileId, targetSpaceId, datasetPaths);
+        objectPaths{numCompactDatasets + iDataset} = datasetPaths;
+    end
+    H5L.create_hard(fileId, '/compact', fileId, '/a_compact_alias', 'H5P_DEFAULT', 'H5P_DEFAULT');
+    objectPaths{end} = compactGroupPaths;
+
+    numReferences = numel(objectPaths);
+    rawReferences = zeros(8, numReferences, 'uint8');
+    for iReference = 1:numReferences
+        rawReferences(:, iReference) = H5R.create( ...
+            fileId, char(objectPaths{iReference}(1)), 'H5R_OBJECT', -1);
+    end
+    referenceSpaceId = H5S.create_simple(1, numReferences, []);
+    referenceSpaceCleanup = onCleanup(@() H5S.close(referenceSpaceId)); %#ok<NASGU>
+    referencesId = H5D.create(fileId, '/refs', 'H5T_STD_REF_OBJ', referenceSpaceId, 'H5P_DEFAULT');
+    referencesCleanup = onCleanup(@() H5D.close(referencesId)); %#ok<NASGU>
+    H5D.write(referencesId, 'H5ML_DEFAULT', 'H5S_ALL', 'H5S_ALL', 'H5P_DEFAULT', rawReferences);
+end
+
+function createLinkedDataset(fileId, spaceId, datasetPaths)
+% createLinkedDataset - Create a dataset at the first path and hard-link it at the others.
+    datasetId = H5D.create(fileId, char(datasetPaths(1)), 'H5T_NATIVE_DOUBLE', spaceId, 'H5P_DEFAULT');
+    H5D.close(datasetId);
+    for linkPath = datasetPaths(2:end)
+        H5L.create_hard(fileId, char(datasetPaths(1)), fileId, char(linkPath), 'H5P_DEFAULT', 'H5P_DEFAULT');
+    end
+end
+
+function identity = getObjectIdentity(fileId, objectPath)
+% getObjectIdentity - Return the address (HDF5 1.10) or token (HDF5 1.12
+% and later) that identifies the object at a path within its file.
+    objectId = H5O.open(fileId, objectPath, 'H5P_DEFAULT');
+    objectCleanup = onCleanup(@() H5O.close(objectId)); %#ok<NASGU>
+    objectInfo = H5O.get_info(objectId);
+    if isfield(objectInfo, 'addr')
+        identity = objectInfo.addr;
+    else
+        identity = objectInfo.token;
+    end
 end
