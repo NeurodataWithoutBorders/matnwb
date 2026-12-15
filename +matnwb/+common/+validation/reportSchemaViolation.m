@@ -24,8 +24,14 @@ function reportSchemaViolation(errorId, message, causes, options)
     isWriteContext = validationContext == ValidationContext.WRITE;
 
     if ~isWriteContext && (isReadContext || options.WarnInsteadOfError)
-        lenientGuidance = sprintf("\nNote: The non-conforming value is kept. If you maintain " + ...
-            "this data, consider correcting it before export.");
+        % Export validates in the write context, where every violation is an
+        % error, so the note states that consequence instead of advising a fix.
+        if isReadContext
+            exportNote = "Note: The value is kept as read. Exporting this object " + ...
+                "raises an error until the value is corrected.";
+        else
+            exportNote = "Note: Exporting this object raises an error until this is corrected.";
+        end
 
         fullMessage = "";
 
@@ -42,7 +48,7 @@ function reportSchemaViolation(errorId, message, causes, options)
             fullMessage = fullMessage + " " + string(causes(iCause).message);
         end
 
-        fullMessage = fullMessage + " " + lenientGuidance;
+        fullMessage = fullMessage + " " + newline + exportNote;
 
         warning(errorId, '%s', fullMessage)
     else
