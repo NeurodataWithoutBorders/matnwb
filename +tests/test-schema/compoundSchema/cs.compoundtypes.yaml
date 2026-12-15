@@ -69,3 +69,18 @@ groups:
     - name: flag
       dtype: bool
       doc: A boolean value.
+
+- neurodata_type_def: DatetimeCompoundData
+  neurodata_type_inc: NWBContainer
+  doc: Data type with a compound data type that has a date and time member.
+  datasets:
+  - name: data
+    shape:
+    - null
+    dtype:
+    - name: index
+      dtype: uint32
+      doc: An integer value.
+    - name: timestamp
+      dtype: isodatetime
+      doc: A date and time.
