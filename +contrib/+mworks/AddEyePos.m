@@ -1,5 +1,7 @@
 function nwbfile = AddEyePos(nwbfile, mwk_path, labels)
 
+contrib.warnDeprecated("contrib.mworks.AddEyePos");
+
 if ~exist('labels','var') || isempty(labels)
     labels = {'eye_h', 'eye_v'};
 end

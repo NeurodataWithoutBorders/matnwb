@@ -1,5 +1,7 @@
 function file = addElectrodeTable(file, tdt)
 
+contrib.warnDeprecated("contrib.tdt.addElectrodeTable");
+
 % get streams that are of the form "Wav#"
 stream_names = fields(tdt.streams);
 stream_names = regexp(stream_names(:),'Wav.','match');

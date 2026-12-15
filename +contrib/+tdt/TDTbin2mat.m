@@ -62,6 +62,8 @@ function data = TDTbin2mat(BLOCK_PATH, varargin)
 %                       data = TDTbin2mat(BLOCK_PATH, 'COMBINE', {'StS1'});
 %
 
+contrib.warnDeprecated("contrib.tdt.TDTbin2mat");
+
 % defaults
 BITWISE  = '';
 CHANNEL  = 0;
