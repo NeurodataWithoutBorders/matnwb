@@ -16,15 +16,29 @@ function writeFunctionSignatures(saveDir)
 %   Each generated namespace folder has a fragment with the entries of its
 %   classes, written by file.writeNamespace. The file is rebuilt from the
 %   fragments, so it always matches the namespaces in saveDir/+types.
+%
+%   Outside the matnwb root directory, saveDir can be a folder with code of
+%   the user. If its functionSignatures.json has entries for other functions
+%   than generated classes, the file is left unchanged and the warning
+%   NWB:FunctionSignatures:FileNotReplaced is issued.
 
     arguments
         saveDir (1,1) string
     end
 
+    resourcesFolder = fullfile(saveDir, "resources");
+    signaturesPath = fullfile(resourcesFolder, "functionSignatures.json");
+
     matnwbDir = string(misc.getMatnwbDir());
     if isSameFolder(saveDir, matnwbDir)
         templatePath = fullfile(matnwbDir, "resources", "function_templates", "functionSignatures.json");
         entryBlocks = getObjectContent(readUtf8Text(templatePath));
+    elseif hasOtherEntries(signaturesPath)
+        warning("NWB:FunctionSignatures:FileNotReplaced", ...
+            """%s"" has entries that MatNWB did not write, so it was left unchanged. MATLAB will not " + ...
+            "suggest constructor arguments for the generated classes in ""%s"". To get suggestions, " + ...
+            "generate the classes in a folder of their own.", signaturesPath, saveDir)
+        return
     else
         entryBlocks = """_schemaVersion"": ""1.0.0""";
     end
@@ -40,14 +54,34 @@ function writeFunctionSignatures(saveDir)
         end
     end
 
-    resourcesFolder = fullfile(saveDir, "resources");
     if ~isfolder(resourcesFolder)
         mkdir(resourcesFolder)
     end
     fileText = "{" + newline + strjoin(entryBlocks, "," + newline) + newline + "}" + newline;
-    fileId = fopen(fullfile(resourcesFolder, "functionSignatures.json"), "w", "n", "UTF-8");
+    fileId = fopen(signaturesPath, "w", "n", "UTF-8");
     fileCleanup = onCleanup(@() fclose(fileId));
     fprintf(fileId, "%s", fileText);
+end
+
+function tf = hasOtherEntries(signaturesPath)
+% hasOtherEntries - True if a signatures file has entries for other code than generated classes.
+
+    tf = false;
+    if ~isfile(signaturesPath)
+        return
+    end
+
+    try
+        signatures = jsondecode(char(readUtf8Text(signaturesPath)));
+    catch
+        % MatNWB writes valid JSON, so this file comes from elsewhere.
+        tf = true;
+        return
+    end
+    % jsondecode turns "types.core.TimeSeries" into types_core_TimeSeries
+    % and "_schemaVersion" into x_schemaVersion.
+    entryNames = string(fieldnames(signatures));
+    tf = any(~startsWith(entryNames, "types_") & entryNames ~= "x_schemaVersion");
 end
 
 function text = readUtf8Text(filePath)

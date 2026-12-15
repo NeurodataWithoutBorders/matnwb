@@ -281,6 +281,29 @@ classdef TypeCacheTest < matlab.unittest.TestCase
             testCase.verifyFalse(contains(testCase.readSignaturesFile(), "types.test_cache.CacheParent"))
         end
 
+        function testSignaturesFileWithOtherEntriesIsKept(testCase)
+            signaturesFolder = fullfile(testCase.SaveFolder, "resources");
+            mkdir(signaturesFolder)
+            ownText = "{""_schemaVersion"": ""1.0.0"", ""myFunction"": {""inputs"": []}}";
+            writeText(fullfile(signaturesFolder, "functionSignatures.json"), ownText, "w")
+
+            testCase.verifyWarning( ...
+                @() testCase.generate(testCase.parseParentNamespace("0.1.0", "Parent doc.")), ...
+                "NWB:FunctionSignatures:FileNotReplaced")
+
+            testCase.verifyEqual(testCase.readSignaturesFile(), ownText)
+            testCase.verifyTrue(isfile(testCase.getSavedClassPath("test-cache", "CacheParent")))
+        end
+
+        function testSignaturesFileOfGeneratedClassesIsReplaced(testCase)
+            testCase.generate(testCase.parseParentNamespace("0.1.0", "Parent doc."))
+
+            testCase.verifyWarningFree(@() testCase.generate( ...
+                testCase.parseParentNamespace("0.2.0", "Parent doc.", IncludeExtraType=true)))
+
+            testCase.verifySubstring(testCase.readSignaturesFile(), "types.test_cache.CacheExtra")
+        end
+
         function testSpecHashIsIndependentOfSourceFormat(testCase)
             yamlInfo = testCase.parseParentNamespace("0.1.0", "Parent doc.");
 
