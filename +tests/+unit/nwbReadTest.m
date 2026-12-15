@@ -173,6 +173,21 @@ classdef nwbReadTest < tests.abstract.NwbTestCase
             testCase.verifyClass(nwb.general_subject, 'types.core.Device')
         end
 
+        function readFileWithNumbersInReferenceColumn(testCase)
+            fileName = 'numbers_in_reference_column.nwb';
+            electrodeGroupIds = [1; 2];
+            writeFileWithNumericElectrodeGroup(fileName, electrodeGroupIds)
+
+            nwb = testCase.verifyWarning(...
+                @() nwbRead(fileName, "ignorecache"), ...
+                'NWB:CheckType:InvalidNeurodataType');
+
+            testCase.verifyEqual(nwb.units.electrode_group.data.load(), electrodeGroupIds)
+            testCase.verifyError(...
+                @() nwbExport(nwb, 'exported.nwb'), ...
+                'NWB:Export:InvalidPropertyValue')
+        end
+
         function readWithStringFilenameArg(testCase)
             fileName = "testReadWithStringArg.nwb";
             nwbExport(tests.factory.NWBFile(), fileName)
@@ -286,4 +301,27 @@ function createInvalidTimeSeriesFile(fileName)
 
     h5create(fileName, '/acquisition/bad_ts/timestamps', [2 2], 'Datatype', 'double');
     h5write(fileName, '/acquisition/bad_ts/timestamps', reshape(1:4, 2, 2));
+end
+
+function writeFileWithNumericElectrodeGroup(fileName, electrodeGroupIds)
+% writeFileWithNumericElectrodeGroup - Write a file whose units table holds
+% numbers in electrode_group, a column of references to ElectrodeGroup objects.
+    numUnits = numel(electrodeGroupIds);
+    nwbFile = tests.factory.NWBFile();
+    nwbFile.units = types.core.Units( ...
+        'description', 'units', ...
+        'colnames', {'quality'}, ...
+        'id', types.hdmf_common.ElementIdentifiers('data', int64((0:numUnits - 1)')), ...
+        'quality', types.hdmf_common.VectorData( ...
+            'description', 'a column', 'data', ones(numUnits, 1)));
+    nwbExport(nwbFile, fileName)
+
+    columnPath = '/units/electrode_group';
+    h5create(fileName, columnPath, numUnits, 'Datatype', 'double')
+    h5write(fileName, columnPath, electrodeGroupIds)
+    h5writeatt(fileName, columnPath, 'namespace', 'hdmf-common')
+    h5writeatt(fileName, columnPath, 'neurodata_type', 'VectorData')
+    h5writeatt(fileName, columnPath, 'description', 'Numbers instead of references.')
+    h5writeatt(fileName, columnPath, 'object_id', char(java.util.UUID.randomUUID()))
+    h5writeatt(fileName, '/units', 'colnames', ["quality", "electrode_group"])
 end

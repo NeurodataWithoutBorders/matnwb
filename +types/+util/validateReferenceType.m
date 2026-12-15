@@ -6,6 +6,9 @@ function value = validateReferenceType(propertyName, value, targetType, referenc
 % 1) If the value is a ObjectView or RegionView, validates its 'target' property.
 % 2) Otherwise, validates the value against the expected target type.
 %    If validation passes, the value is wrapped in a ObjectView/RegionView.
+% 3) Data that is neither an object nor a reference, such as numbers, violates
+%    the schema. While a file is read, the violation is a warning and the value
+%    is returned unchanged; otherwise it is an error.
 % Note: 
 %   For arrays, applies validation element-wise.
 
@@ -21,6 +24,9 @@ function value = validateReferenceType(propertyName, value, targetType, referenc
         % Skip validation if value is empty, but ensure value is empty
         % double (i.e a "null" value).
         value = [];
+    elseif isRawData(value)
+        % Checked as a whole, so that an array gives one warning.
+        types.util.checkType(propertyName, targetType, value);
     elseif iscell(value)
         value = cellfun(@validateScalar, value, 'UniformOutput', false);
     elseif numel(value) > 1
@@ -40,4 +46,9 @@ function value = validateReferenceType(propertyName, value, targetType, referenc
             result = feval(referenceType, v);
         end
     end
+end
+
+function tf = isRawData(value)
+% isRawData - True for data from a file or workspace that is not an object or a reference.
+    tf = isa(value, 'types.untyped.DataStub') || ~(isobject(value) || iscell(value));
 end
