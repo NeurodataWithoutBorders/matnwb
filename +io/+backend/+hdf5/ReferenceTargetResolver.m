@@ -25,8 +25,8 @@ classdef ReferenceTargetResolver < handle
 % not across writes to it.
 
     properties (Access = private)
-        % ObjectPaths - Paths of all objects in the file, in the order HDF5
-        % visits them (see listObjectPaths), or a function returning them.
+        % ObjectPaths - Paths of all objects in the file, in the order
+        % given by listObjectPaths, or a function returning them.
         ObjectPaths
 
         % AddressToPath - Map from an object address (as a character key)
@@ -62,7 +62,8 @@ classdef ReferenceTargetResolver < handle
         %  - rawReference - Raw reference buffer, as read from the file.
         %
         % Output Arguments:
-        %  - targetPath (char) - The same path H5R.get_name returns.
+        %  - targetPath (char) - A path of the target object. If the object
+        %    has several hard links, H5R.get_name can return another of them.
             targetPath = '';
             % A null reference is all zeros and has no target to look up.
             if obj.IsLookupAvailable && any(rawReference(:))
@@ -78,10 +79,11 @@ classdef ReferenceTargetResolver < handle
         function objectPaths = listObjectPaths(groupInfo)
         % listObjectPaths - List the paths of all groups and datasets in an h5info tree.
         %
-        % Paths are listed depth first with siblings in name order, which
-        % is the order H5R.get_name searches in. An object reachable by
-        % more than one hard link is therefore resolved to the same path
-        % H5R.get_name would return.
+        % Paths are listed depth first with siblings in name order. An
+        % object reachable by more than one hard link is resolved to the
+        % first of its paths in this list. H5R.get_name returns the same
+        % path for files in the default HDF5 format, but can return another
+        % path of the object for files written with libver "latest".
         %
         % Input Arguments:
         %  - groupInfo (struct) - Group information as returned by h5info.
